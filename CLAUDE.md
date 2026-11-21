@@ -66,6 +66,21 @@ Física a 60 ticks por segundo. Resolución base 1920 × 1080; Iris mide unos 16
 - Ejecuta todas las pruebas después de cada cambio.
 - Las pruebas comprueban números; la sensación la juzga Pedro jugando. Al terminar una pieza, dile qué probar.
 
+## Documentación y propuestas
+
+Todo en `docs/`, como HTML local con `docs/estilo.css`. Nunca como artifact publicado.
+`docs/referencia.html` es el doc de estado del proyecto: léelo para `/next` y actualízalo en `/wrap`.
+
+1. **Antes de cada pieza:** copia `docs/propuestas/_plantilla.html` a `docs/propuestas/NN_pieza.html`
+   (NN = número de la pieza en la lista de la fase) y rellénala: funcional, técnico, archivos, valores, pruebas,
+   riesgos y decisiones, y enlázala en el grupo «Propuestas» del menú lateral de `docs/referencia.html`.
+   En terminal, solo la ruta y `Decides tú`. No toques código hasta el OK de Pedro.
+   En este proyecto la propuesta sustituye al brief de terminal.
+2. **Si algo cambia a mitad** respecto a lo aprobado: para, pregunta y anótalo en «Cambios tras aprobar».
+3. **Al cerrar la pieza:** marca la propuesta como «Hecha» y añade o actualiza su sección en
+   `docs/referencia.html` como `<section data-view>` con su enlace en el grupo «Piezas» del menú lateral
+   (cómo se siente, valores, implementación, pruebas y trampas), el estado de la fase y una fila en el historial. La referencia refleja los valores actuales; esta tabla, los de partida.
+
 ## Reglas de trabajo
 
 - Cambios pequeños, con un commit por pieza terminada.

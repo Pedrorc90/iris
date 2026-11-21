@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Referencia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <span class="eyebrow">Iris · Fase 1</span>
+    <span class="brand-title">Referencia</span>
+  </div>
+  <!-- Cada enlace apunta al id de una <section data-view>. Al añadir una pieza, añade aquí su enlace. -->
+  <nav aria-label="Apartados">
+    <span class="nav-group">General</span>
+    <a href="#estado">Estado de la fase</a>
+    <a href="#base">Base del proyecto</a>
+    <a href="#historial">Historial</a>
+    <span class="nav-group">Piezas</span>
+    <a href="#movimiento"><span class="nav-num">01</span>Correr y saltar</a>
+    <a href="#golpe"><span class="nav-num">02</span>Golpe de horquilla</a>
+    <span class="nav-group">Propuestas</span>
+    <span class="nav-empty">Aún no hay ninguna</span>
+  </nav>
+</aside>
+<main>
+
+<!-- ===================================================================== -->
+<section id="estado" data-view>
+  <span class="eyebrow">Iris · Godot 4.7 · Fase 1 · Prototipo de sensaciones</span>
+  <h2>Estado de la fase 1</h2>
+  <p class="lead">Lo que ya está hecho, cómo funciona y con qué valores. Crece con cada pieza terminada. Si algo de aquí contradice el documento de diseño, gana el diseño.</p>
+  <ul class="checks">
+    <li><span class="pass">HECHO</span><span>01 · Correr y saltar</span></li>
+    <li><span class="pass">HECHO</span><span>02 · Golpe de horquilla</span></li>
+    <li><span class="todo">—</span><span>03 · La nota (desvío)</span></li>
+    <li><span class="todo">—</span><span>04 · Resonancia de Iris y de la pesadilla</span></li>
+    <li><span class="todo">—</span><span>05 · Remate</span></li>
+    <li><span class="todo">—</span><span>06 · Pesadilla de prueba</span></li>
+    <li><span class="todo">—</span><span>07 · Vida y arroparse</span></li>
+    <li><span class="todo">—</span><span>08 · HUD de depuración</span></li>
+    <li><span class="todo">—</span><span>09 · Sesión de ajuste</span></li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<section id="base" data-view>
+  <h2>Base del proyecto</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Qué</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Física</td><td>60 ticks por segundo</td></tr>
+      <tr><td>Resolución base</td><td class="num">1920 × 1080</td></tr>
+      <tr><td>Capas de física</td><td>1 <code>mundo</code> · 2 <code>iris</code> · 3 <code>pesadillas</code> (máscara 4)</td></tr>
+      <tr><td>Acciones de entrada</td><td><code>move_left</code> <code>move_right</code> <code>jump</code> <code>attack</code> <code>note</code> <code>element</code> <code>switch_note</code> <code>wrap</code> <code>interact</code></td></tr>
+      <tr><td>Escena de prueba</td><td><code>scenes/levels/bosque_prueba.tscn</code>: suelo, dos paredes, tres repisas y un escalón</td></tr>
+      <tr><td>Iris</td><td><code>scenes/player/iris.tscn</code> + <code>scripts/player/iris.gd</code> (clase <code>Iris</code>, CharacterBody2D)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Nodos de Iris</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Nodo</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Collision</td><td>Cápsula de 44 × 128 px, capa <code>iris</code>, choca con <code>mundo</code></td></tr>
+      <tr><td class="mono">Body</td><td>Dibujo plano de Iris. Se voltea con <code>scale.x = facing</code>, y con él todo lo que cuelga (horquilla, hitboxes)</td></tr>
+      <tr><td class="mono">Body/ForkPivot/Fork</td><td>Horquilla; el pivote está en la mano y gira en cada fase del golpe</td></tr>
+      <tr><td class="mono">Body/Hitboxes/Hit1..3</td><td>Una hitbox por golpe del combo</td></tr>
+      <tr><td class="mono">Camera</td><td>Cámara con suavizado 6, a 160 px sobre los pies</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Cómo se prueba</h3>
+  <p>Cada pieza tiene su prueba en <code>tests/</code>: carga la escena de prueba, simula entradas con <code>Input.action_press</code> y sale con 0 si todo pasa.</p>
+  <pre class="mono" style="overflow-x:auto;margin:0">"$GODOT" --headless --path . --import
+"$GODOT" --headless --path . --script res://tests/test_movimiento.gd
+"$GODOT" --headless --path . --script res://tests/test_golpe.gd</pre>
+</section>
+
+<!-- ===================================================================== -->
+<section id="movimiento" class="piece" data-view>
+  <span class="eyebrow">Pieza 01</span>
+  <h2>Correr y saltar</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Iris acelera hasta 420 px/s en unas 0,13 s y frena algo más rápido de lo que arranca. En el aire conserva el 80 % del control. El salto sube 210 px en 0,38 s y cae en 0,30 s: cae más rápido de lo que sube, para que pese. Si sueltas el botón subiendo, el salto se corta. Hay margen para saltar justo después de dejar un borde (coyote) y para pulsar salto un poco antes de aterrizar (buffer).</p>
+
+  <h3>Valores · grupos «Carrera» y «Salto»</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">run_speed</td><td class="num">420 px/s</td><td>Velocidad máxima</td></tr>
+      <tr><td class="mono">acceleration</td><td class="num">3200 px/s²</td><td>Arranque</td></tr>
+      <tr><td class="mono">deceleration</td><td class="num">3600 px/s²</td><td>Frenada al soltar</td></tr>
+      <tr><td class="mono">air_control</td><td class="num">0,8</td><td>Fracción de control en el aire</td></tr>
+      <tr><td class="mono">jump_height</td><td class="num">210 px</td><td>Altura máxima</td></tr>
+      <tr><td class="mono">time_to_peak</td><td class="num">0,38 s</td><td>Subida</td></tr>
+      <tr><td class="mono">time_to_fall</td><td class="num">0,30 s</td><td>Caída desde el punto más alto</td></tr>
+      <tr><td class="mono">jump_cut</td><td class="num">0,45</td><td>Multiplica la velocidad al soltar subiendo</td></tr>
+      <tr><td class="mono">coyote_time</td><td class="num">0,10 s</td><td>Margen tras dejar el borde</td></tr>
+      <tr><td class="mono">jump_buffer</td><td class="num">0,12 s</td><td>Margen antes de tocar el suelo</td></tr>
+      <tr><td class="mono">max_fall_speed</td><td class="num">1400 px/s</td><td>Tope de caída</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <p>La gravedad y la velocidad del salto salen de la altura y los tiempos, así que basta con tocar esos tres valores:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Función</th><th>Fórmula</th><th>Con los valores actuales</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">jump_velocity()</td><td class="mono">−2·h / t_subida</td><td class="num">−1105 px/s</td></tr>
+      <tr><td class="mono">gravity_up()</td><td class="mono">2·h / t_subida²</td><td class="num">2909 px/s²</td></tr>
+      <tr><td class="mono">gravity_down()</td><td class="mono">2·h / t_caída²</td><td class="num">4667 px/s²</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Orden en cada tick: temporizadores → golpe → movimiento horizontal → salto → gravedad → <code>move_and_slide()</code>.</p>
+
+  <h3>Pruebas · <code>tests/test_movimiento.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Empieza en el suelo y alcanza la velocidad de carrera</span></li>
+    <li><span class="pass">OK</span><span>El salto largo llega cerca de <code>jump_height</code> (201 px medidos)</span></li>
+    <li><span class="pass">OK</span><span>Soltar pronto da un salto corto (91 px)</span></li>
+    <li><span class="pass">OK</span><span>Vuelve al suelo y se gira al cambiar de dirección</span></li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<section id="golpe" class="piece" data-view>
+  <span class="eyebrow">Pieza 02</span>
+  <h2>Golpe de horquilla</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Con <b>J</b> (o el botón 2 del mando), Iris da un golpe de arriba abajo. Si vuelves a pulsar durante el golpe, encadena hasta tres. Al golpear en el suelo frena al 20 % de la carrera y no se gira. En el aire sigue su trayectoria.</p>
+
+  <h3>Un golpe, tick a tick</h3>
+  <p>Los tiempos se cuentan en fotogramas de animación a 12 fps: cada fotograma son 5 ticks de física.</p>
+  <div class="timeline" role="img" aria-label="Anticipación 5 ticks, activo 5 ticks, recuperación 15 ticks; 25 ticks en total">
+    <div class="bar">
+      <div class="seg w" style="flex:5">antic. · 1</div>
+      <div class="seg a" style="flex:5">activo · 1</div>
+      <div class="seg r" style="flex:15">recuperación · 3</div>
+    </div>
+    <div class="ticks"><span style="flex:5">0</span><span style="flex:5">5</span><span style="flex:15">10</span><span>25 ticks · 0,42 s</span></div>
+  </div>
+
+  <h3>Combo</h3>
+  <div class="flow">
+    <span class="step">golpe 1</span><span class="arrow">→</span>
+    <span class="step">golpe 2</span><span class="arrow">→</span>
+    <span class="step">golpe 3</span><span class="arrow">→</span>
+    <span class="step">reposo</span>
+  </div>
+  <p>Si pulsas golpe durante un golpe, la pulsación se guarda 0,15 s. En cuanto empieza la recuperación, salta el siguiente golpe y la recuperación se corta. Si no pulsas, el combo vuelve al golpe 1 al terminar la recuperación. Tras el golpe 3 siempre se ve la recuperación completa.</p>
+
+  <h3>Valores · grupo «Golpe»</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">attack_anim_fps</td><td class="num">12</td><td>Velocidad de animación con la que se cuentan los fotogramas</td></tr>
+      <tr><td class="mono">attack_windup_frames</td><td class="num">1</td><td>Anticipación (era 2; se sentía lenta jugando)</td></tr>
+      <tr><td class="mono">attack_active_frames</td><td class="num">1</td><td>Fotogramas con la hitbox encendida</td></tr>
+      <tr><td class="mono">attack_recovery_frames</td><td class="num">3</td><td>Recuperación; aquí se encadena el siguiente golpe</td></tr>
+      <tr><td class="mono">attack_buffer</td><td class="num">0,15 s</td><td>Cuánto se guarda una pulsación adelantada</td></tr>
+      <tr><td class="mono">attack_move_factor</td><td class="num">0,2</td><td>Velocidad que conserva al golpear en el suelo</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li>Estado: <code>attack_phase</code> (<code>NONE</code>, <code>WINDUP</code>, <code>ACTIVE</code>, <code>RECOVERY</code>) y <code>combo_step</code> (0 en reposo, 1–3 en el combo).</li>
+    <li>Señal <code>hit_landed(target, step)</code>: se emite una vez por objetivo y golpe. La usarán la Resonancia y el remate.</li>
+    <li><code>is_attacking()</code> para que otras piezas sepan si Iris está golpeando.</li>
+    <li>Poses de la horquilla en <code>FORK_POSES</code>: −0,7 rad alzada, 1,9 rad abajo, 1,2 rad de vuelta. Son provisionales hasta la Fase 2.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Hitbox</th><th>Centro (px)</th><th>Tamaño (px)</th></tr></thead>
+    <tbody>
+      <tr><td>Hit1</td><td class="num">90, −110</td><td class="num">140 × 150</td></tr>
+      <tr><td>Hit2</td><td class="num">95, −105</td><td class="num">150 × 160</td></tr>
+      <tr><td>Hit3 (remate del combo)</td><td class="num">110, −95</td><td class="num">190 × 190</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Trampa de Godot:</b> con <code>monitorable = false</code>, un Area2D no detecta cuerpos estáticos. Las hitboxes dejan <code>monitorable</code> activo; con capa 0, nada las detecta a ellas.</p>
+
+  <h3>Pruebas · <code>tests/test_golpe.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Pulsar golpe empieza la anticipación del golpe 1, que no hace daño</span></li>
+    <li><span class="pass">OK</span><span>El golpe 1 toca la diana una sola vez y luego vuelve a reposo</span></li>
+    <li><span class="pass">OK</span><span>El combo encadena 1, 2 y 3; no hay cuarto golpe</span></li>
+    <li><span class="pass">OK</span><span>Mirando a la izquierda no golpea a la diana de detrás</span></li>
+    <li><span class="pass">OK</span><span>En el suelo va a 84 px/s mientras golpea y no se gira</span></li>
+  </ul>
+  <p class="note">Jugado por Pedro: todo correcto salvo la anticipación, que se bajó de 2 a 1 fotograma. La horquilla se ve rara porque son poses fijas sin animación, lo esperado hasta la Fase 2.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="historial" data-view>
+  <h2>Historial</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
+    <tbody>
+      <tr><td class="num">2026-11-21</td><td>Referencia general y propuestas HTML en <code>docs/</code></td><td class="num">—</td></tr>
+      <tr><td class="num">2026-11-21</td><td>02 · Golpe de horquilla, con anticipación a 1 fotograma</td><td class="num">8ef1d81</td></tr>
+      <tr><td class="num">2026-11-21</td><td>01 · Correr y saltar (proyecto base)</td><td class="num">8ef1d81</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+<script>
+// Muestra un apartado cada vez según el #hash; sin JS se ven todos seguidos.
+(function () {
+  var views = Array.prototype.slice.call(document.querySelectorAll('section[data-view]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar nav a'));
+  document.body.classList.add('js');
+  function show() {
+    var id = location.hash.slice(1);
+    if (!views.some(function (v) { return v.id === id; })) id = views[0].id;
+    views.forEach(function (v) { v.hidden = v.id !== id; });
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>
