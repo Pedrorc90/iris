@@ -81,6 +81,15 @@ Todo en `docs/`, como HTML local con `docs/estilo.css`. Nunca como artifact publ
    `docs/referencia.html` como `<section data-view>` con su enlace en el grupo «Piezas» del menú lateral
    (cómo se siente, valores, implementación, pruebas y trampas), el estado de la fase y una fila en el historial. La referencia refleja los valores actuales; esta tabla, los de partida.
 
+## /wrap en este proyecto
+
+El doc de estado es `docs/referencia.html` (no markdown). Pedro lo abre él mismo en vez de usar `/next`.
+
+1. Reescribe `<section id="retomar">` (primera vista del archivo): fecha, siguiente paso concreto, lo que quedó
+   a medias y archivos en juego. Una línea cada uno.
+2. `#pendiente` es solo para decisiones abiertas, una por `<li>`; quita las que se hayan resuelto.
+3. Si hubo commit, fila en `#historial`; si cambió la fase, actualiza `#estado`.
+
 ## Reglas de trabajo
 
 - Cambios pequeños, con un commit por pieza terminada.

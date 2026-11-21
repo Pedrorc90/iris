@@ -16,18 +16,38 @@
   <!-- Cada enlace apunta al id de una <section data-view>. Al añadir una pieza, añade aquí su enlace. -->
   <nav aria-label="Apartados">
     <span class="nav-group">General</span>
+    <a href="#retomar">Retomar aquí</a>
     <a href="#estado">Estado de la fase</a>
     <a href="#base">Base del proyecto</a>
     <a href="#historial">Historial</a>
+    <a href="#pendiente">Pendiente de decidir</a>
     <span class="nav-group">Piezas</span>
     <a href="#movimiento"><span class="nav-num">01</span>Correr y saltar</a>
     <a href="#golpe"><span class="nav-num">02</span>Golpe de horquilla</a>
     <a href="#nota"><span class="nav-num">03</span>La nota (desvío)</a>
-    <span class="nav-group">Propuestas</span>
-    <a href="propuestas/03_nota.html"><span class="nav-num">03</span>La nota · hecha</a>
+    <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
+    <details class="nav-fold">
+      <summary class="nav-group">Propuestas</summary>
+      <div class="nav-fold-list">
+        <a href="propuestas/03_nota.html"><span class="nav-num">03</span>La nota · hecha</a>
+      </div>
+    </details>
   </nav>
 </aside>
 <main>
+
+<!-- ===================================================================== -->
+<!-- Lo reescribe /wrap al cerrar cada sesión. Es la primera vista al abrir el archivo. -->
+<section id="retomar" data-view>
+  <span class="eyebrow">Última sesión · 2026-11-21</span>
+  <h2>Retomar aquí</h2>
+  <ul>
+    <li><strong>Siguiente paso:</strong> redactar la propuesta 04 · Resonancia (postura de Iris y de la pesadilla; llena = Desvelada).</li>
+    <li><strong>A medias:</strong> nada.</li>
+    <li><strong>Archivos en juego:</strong> <code>docs/propuestas/_plantilla.html</code> → <code>docs/propuestas/04_resonancia.html</code>.</li>
+  </ul>
+  <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
+</section>
 
 <!-- ===================================================================== -->
 <section id="estado" data-view>
@@ -255,12 +275,28 @@
 </section>
 
 <!-- ===================================================================== -->
+<section id="pendiente" data-view>
+  <h2>Pendiente de decidir</h2>
+  <ul>
+    <li>¿Castigo por machacar la nota (anti-spam)? Se mira en la sesión de ajuste (09).</li>
+    <li>¿Golpear con la nota mantenida debería soltar la guardia y golpear? Ahora no se puede.</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<!-- Visor de propuestas: el script carga aquí el archivo de docs/propuestas/ que pida el #hash. -->
+<section id="propuesta" data-view>
+  <p class="note"><a id="propuesta-tab" href="#" target="_blank" rel="noopener">Abrir en pestaña nueva</a></p>
+  <iframe id="propuesta-frame" class="doc-frame" title="Propuesta"></iframe>
+</section>
+
+<!-- ===================================================================== -->
 <section id="historial" data-view>
   <h2>Historial</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
-      <tr><td class="num">2026-11-21</td><td>03 · La nota (desvío) y metrónomo provisional</td><td class="num">—</td></tr>
+      <tr><td class="num">2026-11-21</td><td>03 · La nota (desvío) y metrónomo provisional</td><td class="num">a4b4cf1</td></tr>
       <tr><td class="num">2026-11-21</td><td>Referencia general y propuestas HTML en <code>docs/</code></td><td class="num">d9678db</td></tr>
       <tr><td class="num">2026-11-21</td><td>02 · Golpe de horquilla, con anticipación a 1 fotograma</td><td class="num">8ef1d81</td></tr>
       <tr><td class="num">2026-11-21</td><td>01 · Correr y saltar (proyecto base)</td><td class="num">8ef1d81</td></tr>
@@ -274,15 +310,39 @@
 (function () {
   var views = Array.prototype.slice.call(document.querySelectorAll('section[data-view]'));
   var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar nav a'));
+  var frame = document.getElementById('propuesta-frame');
+  var tab = document.getElementById('propuesta-tab');
+  var prefix = 'propuestas/';
   document.body.classList.add('js');
+  // Los enlaces a propuestas cambian el #hash en vez de salir de la página.
+  links.forEach(function (a) {
+    var href = a.getAttribute('href');
+    if (href.indexOf(prefix) !== 0) return;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      location.hash = 'propuesta/' + href.slice(prefix.length).replace(/\.html$/, '');
+    });
+  });
   function show() {
     var id = location.hash.slice(1);
+    var activeHref = '#' + id;
+    if (id.indexOf('propuesta/') === 0) {
+      var src = prefix + id.slice('propuesta/'.length) + '.html';
+      if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+      tab.setAttribute('href', src);
+      activeHref = src;
+      id = 'propuesta';
+    } else if (id === 'propuesta') {
+      id = '';
+    }
     if (!views.some(function (v) { return v.id === id; })) id = views[0].id;
     views.forEach(function (v) { v.hidden = v.id !== id; });
     links.forEach(function (a) {
-      var on = a.getAttribute('href') === '#' + id;
+      var on = a.getAttribute('href') === activeHref;
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      var fold = a.closest('details');
+      if (on && fold) fold.open = true;
     });
     window.scrollTo(0, 0);
   }

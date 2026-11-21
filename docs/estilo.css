@@ -51,6 +51,13 @@ body.app main p { max-width: none; }
 .nav-group { font: 600 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
   padding: .9rem .6rem .3rem; }
 .nav-num { font: .75rem var(--mono); color: var(--muted); }
+.nav-fold > summary { display: block; cursor: pointer; list-style: none; }
+.nav-fold > summary::-webkit-details-marker { display: none; }
+.nav-fold > summary::before { content: "▸ "; }
+.nav-fold[open] > summary::before { content: "▾ "; }
+.nav-fold-list { display: grid; gap: .15rem; }
+.doc-frame { width: 100%; height: calc(100vh - 9rem); min-height: 480px; border: 1px solid var(--line);
+  border-radius: 4px; background: var(--surface); }
 .nav-empty { font-size: .85rem; color: var(--muted); padding: .3rem .6rem; font-style: italic; }
 body.app.js .piece { border-top: 0; padding-top: 0; }
 body.app:not(.js) section[data-view] + section[data-view] { border-top: 2px solid var(--ink); padding-top: 1.25rem; }
@@ -58,7 +65,8 @@ body.app:not(.js) section[data-view] + section[data-view] { border-top: 2px soli
   body.app { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1rem; gap: .75rem; }
   .sidebar nav { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .nav-group { grid-column: 1 / -1; padding-top: .5rem; }
+  .nav-group, .nav-fold { grid-column: 1 / -1; padding-top: .5rem; }
+  .nav-fold-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
 
 nav.toc { display: flex; flex-wrap: wrap; gap: .4rem; }
