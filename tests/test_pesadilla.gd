@@ -41,14 +41,23 @@ func _run() -> void:
 	var received: Array[int] = []
 	iris.attack_received.connect(func(_r: Iris.HitResult, _s: Node2D) -> void: received.append(Engine.get_physics_frames()))
 
-	# Se acerca y se para a attack_distance.
-	await _until(func() -> bool: return pesadilla.state != PesadillaPrueba.State.CHASE, 400)
-	var dx := absf(pesadilla.global_position.x - iris.global_position.x)
-	_check(pesadilla.state == PesadillaPrueba.State.WINDUP, "al llegar empieza un ataque")
-	_check(absf(dx - pesadilla.attack_distance) < 5.0, "se para a %.0f px de Iris (%.1f)" % [pesadilla.attack_distance, dx])
-	_check(pesadilla.facing == -1, "mira hacia Iris")
-	await _until(func() -> bool: return pesadilla.state == PesadillaPrueba.State.REST, 60)
-	_check(received.size() == 1, "el ataque llama a receive_attack una vez (%d)" % received.size())
+	# Se acerca y se para a la distancia de cada ataque; con Iris quieta, los dos la alcanzan.
+	var weight := pesadilla.claw_weight
+	for which in [PesadillaPrueba.Attack.CLAW, PesadillaPrueba.Attack.PECK]:
+		var name := "zarpazo" if which == PesadillaPrueba.Attack.CLAW else "picotazo"
+		var stop := pesadilla.attack_distance if which == PesadillaPrueba.Attack.CLAW else pesadilla.peck_distance
+		pesadilla.claw_weight = 1.0 if which == PesadillaPrueba.Attack.CLAW else 0.0
+		iris.global_position = pesadilla.global_position + Vector2(-500, -10)
+		await _frames(2)
+		pesadilla.state = PesadillaPrueba.State.CHASE
+		received.clear()
+		await _until(func() -> bool: return pesadilla.state == PesadillaPrueba.State.WINDUP, 400)
+		var dx := absf(pesadilla.global_position.x - iris.global_position.x)
+		_check(pesadilla.attack == which and absf(dx - stop) < 5.0, "para el %s se para a %.0f px de Iris (%.1f)" % [name, stop, dx])
+		_check(pesadilla.facing == -1, "mira hacia Iris")
+		await _until(func() -> bool: return pesadilla.state == PesadillaPrueba.State.REST, 60)
+		_check(received.size() == 1, "el %s alcanza a Iris quieta, una vez (%d)" % [name, received.size()])
+	pesadilla.claw_weight = weight
 
 	# Cada ataque golpea al acabar su aviso.
 	for which in [PesadillaPrueba.Attack.CLAW, PesadillaPrueba.Attack.PECK]:

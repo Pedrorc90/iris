@@ -8,6 +8,8 @@ extends CharacterBody2D
 @export var walk_speed := 140.0
 ## Distancia horizontal a Iris a la que se para y ataca (px).
 @export var attack_distance := 200.0
+## Para picar se acerca hasta esta distancia antes del aviso (px).
+@export var peck_distance := 130.0
 ## Gravedad (px/s²).
 @export var gravity := 2400.0
 
@@ -56,6 +58,8 @@ var rng := RandomNumberGenerator.new()
 var _state_left := 0.0
 var _hit_this_attack: Array[Node2D] = []
 var _player: Node2D
+## Ataque elegido al entrar en distancia, a la espera de acercarse si es un picotazo; -1 si ninguno.
+var _planned := -1
 
 @onready var _body: Node2D = $Body
 @onready var _fill: Polygon2D = $Fill
@@ -115,11 +119,14 @@ func _chase() -> void:
 	if absf(dx) > 0.5:
 		facing = 1 if dx > 0.0 else -1
 		_body.scale.x = facing
-	if absf(dx) > attack_distance:
+	if _planned < 0 and absf(dx) <= attack_distance:
+		_planned = pick_attack()
+	var reach := peck_distance if _planned == Attack.PECK else attack_distance
+	if absf(dx) > reach:
 		velocity.x = facing * walk_speed
 	else:
 		velocity.x = 0.0
-		start_attack(pick_attack())
+		start_attack(_planned as Attack)
 
 
 func pick_attack() -> Attack:
@@ -127,6 +134,7 @@ func pick_attack() -> Attack:
 
 
 func start_attack(which: Attack) -> void:
+	_planned = -1
 	attack = which
 	state = State.WINDUP
 	_state_left = claw_windup if which == Attack.CLAW else peck_windup
@@ -181,6 +189,7 @@ func hold_finisher() -> void:
 
 ## Cae el remate: se duerme.
 func receive_finisher() -> void:
+	_planned = -1
 	resonance.reset()
 	resonance.visible = false
 	_hitboxes_off()
@@ -189,6 +198,7 @@ func receive_finisher() -> void:
 
 
 func _on_unsettled() -> void:
+	_planned = -1
 	_hitboxes_off()
 	state = State.UNSETTLED
 
