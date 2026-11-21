@@ -40,6 +40,10 @@ func _run() -> void:
 	var scene: Node = load("res://scenes/levels/bosque_prueba.tscn").instantiate()
 	root.add_child(scene)
 	var iris: Iris = scene.get_node("Iris")
+	# Esta prueba no mide la vida: sin invulnerabilidad ni derrota tras cada golpe.
+	iris.hurt_invulnerable_time = 0.0
+	iris.max_health = 99
+	iris.health = 99
 	scene.get_node("PesadillaPrueba").process_mode = Node.PROCESS_MODE_DISABLED
 	await _frames(30)
 	var front := _source(scene, Vector2(100, -80), iris)

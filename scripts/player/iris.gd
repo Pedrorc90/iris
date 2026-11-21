@@ -65,6 +65,31 @@ extends CharacterBody2D
 ## Fotogramas de recuperación; la nota no los corta.
 @export_range(1, 10) var finisher_recovery_frames := 4
 
+@export_group("Vida")
+## Golpes que aguanta Iris.
+@export_range(1, 20) var max_health := 5
+## Segundos de invulnerabilidad tras recibir un golpe.
+@export var hurt_invulnerable_time := 0.6
+## Segundos desde la derrota hasta reaparecer en el inicio.
+@export var respawn_delay := 1.0
+
+@export_group("Arroparse")
+## Segundos que tiene que mantener arroparse para recuperar 1 golpe.
+@export var wrap_time := 1.0
+## Hilo máximo que puede llevar.
+@export_range(0, 10) var max_yarn := 3
+## Hilo que da cada pesadilla dormida con el remate.
+@export_range(0, 10) var yarn_per_sleep := 1
+## Hilo al empezar.
+@export_range(0, 10) var start_yarn := 1
+
+## Ha cambiado la vida de Iris.
+signal health_changed(health: int, max_health: int)
+## Ha cambiado el hilo que lleva Iris.
+signal yarn_changed(yarn: int)
+## Iris se ha quedado sin vida.
+signal defeated
+
 ## Un golpe del combo ha tocado algo de la capa pesadillas.
 signal hit_landed(target: Node2D, step: int)
 ## Un ataque ha llegado a Iris: desviado, bloqueado, recibido o ignorado durante el remate.
@@ -91,7 +116,8 @@ const DEFLECT_COLOR := Color(0.95, 0.72, 0.18, 1)
 const BLOCK_COLOR := Color(0.55, 0.55, 0.6, 1)
 ## Duración de los destellos provisionales, en ticks.
 const FLASH_TICKS := 8
-const HIT_BLINK_TICKS := 16
+## Color al que se va llenando la capa mientras se arropa.
+const WRAP_COLOR := Color(0.96, 0.94, 0.9, 1)
 ## Hasta cuántos ticks después de un golpe recibido se mide «llegaste tarde».
 const LATE_WINDOW_TICKS := 30
 ## Ticks que se ve la lectura provisional de la nota encima de Iris.
@@ -105,6 +131,8 @@ var combo_step := 0
 var note_phase := NotePhase.NONE
 ## Pesadilla fijada por el remate en curso; null si no está rematando.
 var finisher_target: Node = null
+var health := 0
+var yarn := 0
 
 var _coyote_left := 0.0
 var _buffer_left := 0.0
@@ -120,8 +148,17 @@ var _ticks_since_front_hit := LATE_WINDOW_TICKS
 var _timing_label_ticks_left := 0
 ## Lectura provisional de la nota; la sustituirá el HUD de depuración (pieza 08).
 var _timing_label: Label
+## Lectura provisional de vida e hilo; la sustituirá el HUD de depuración (pieza 08).
+var _status_label: Label
+var _invulnerable_left := 0.0
+var _wrapping := false
+var _wrap_left := 0.0
+var _defeated_left := 0.0
+var _spawn_position := Vector2.ZERO
+var _cape_color := Color.WHITE
 
 @onready var _body: Node2D = $Body
+@onready var _cape: Polygon2D = $Body/Cape
 @onready var _fork_pivot: Node2D = $Body/ForkPivot
 @onready var _fork: Line2D = $Body/ForkPivot/Fork
 @onready var _hitboxes: Array[Area2D] = [$Body/Hitboxes/Hit1, $Body/Hitboxes/Hit2, $Body/Hitboxes/Hit3]
@@ -143,21 +180,40 @@ func _ready() -> void:
 	_timing_label.visible = false
 	add_child(_timing_label)
 	note_timing.connect(_show_note_timing)
+	_status_label = Label.new()
+	_status_label.position = Vector2(-160, -300)
+	_status_label.size = Vector2(320, 40)
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.add_theme_font_size_override("font_size", 26)
+	_status_label.add_theme_color_override("font_color", FORK_COLOR)
+	add_child(_status_label)
+	_cape_color = _cape.color
+	_spawn_position = global_position
+	_set_health(max_health)
+	_set_yarn(start_yarn)
 
 
 func _physics_process(delta: float) -> void:
+	if is_defeated():
+		_update_defeat(delta)
+		return
 	var on_floor := is_on_floor()
 	_update_timers(delta, on_floor)
 	if is_stunned():
 		_update_stun(delta)
 	else:
-		_update_note()
-		_update_attack(delta)
+		_update_wrap(delta)
+		if not is_wrapping():
+			_update_note()
+			_update_attack(delta)
 	_update_feedback()
-	if not is_stunned():
+	if is_wrapping():
+		_brake(delta, on_floor)
+	elif not is_stunned():
 		_move_horizontal(delta, on_floor)
 		_jump()
-	_apply_gravity(delta)
+	if not is_wrapping():
+		_apply_gravity(delta)
 	move_and_slide()
 
 
@@ -167,6 +223,96 @@ func _update_timers(delta: float, on_floor: bool) -> void:
 		_buffer_left = jump_buffer
 	else:
 		_buffer_left = maxf(_buffer_left - delta, 0.0)
+	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+
+
+## Arroparse: mantenerlo wrap_time cura 1 golpe y gasta 1 hilo; encadena mientras se mantenga.
+func _update_wrap(delta: float) -> void:
+	if not Input.is_action_pressed("wrap"):
+		_stop_wrap()
+		return
+	if not is_wrapping():
+		if _can_start_wrap():
+			_wrapping = true
+			_wrap_left = wrap_time
+		return
+	_wrap_left -= delta
+	if _wrap_left > 0.0:
+		return
+	_set_health(health + 1)
+	_set_yarn(yarn - 1)
+	if _can_start_wrap():
+		_wrap_left = wrap_time
+	else:
+		_stop_wrap()
+
+
+func _can_start_wrap() -> bool:
+	return health < max_health and yarn >= 1 and not is_attacking() and not is_noting()
+
+
+func is_wrapping() -> bool:
+	return _wrapping
+
+
+func _stop_wrap() -> void:
+	_wrapping = false
+	_cape.color = _cape_color
+
+
+## Arropada no responde a la dirección y frena; en el aire se queda suspendida.
+func _brake(delta: float, on_floor: bool) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, deceleration * delta)
+	if not on_floor:
+		velocity.y = 0.0
+	_buffer_left = 0.0
+
+
+func _set_health(value: int) -> void:
+	health = clampi(value, 0, max_health)
+	health_changed.emit(health, max_health)
+	_update_status_label()
+
+
+func _set_yarn(value: int) -> void:
+	yarn = clampi(value, 0, max_yarn)
+	yarn_changed.emit(yarn)
+	_update_status_label()
+
+
+func _update_status_label() -> void:
+	if _status_label != null:
+		_status_label.text = "vida %d/%d · hilo %d" % [health, max_health, yarn]
+
+
+func is_defeated() -> bool:
+	return _defeated_left > 0.0
+
+
+func _defeat() -> void:
+	_stop_wrap()
+	_cancel_attack()
+	note_phase = NotePhase.NONE
+	_note_pending = false
+	resonance.reset()
+	resonance.visible = false
+	velocity = Vector2.ZERO
+	_blink_ticks_left = 0
+	_body.visible = false
+	_defeated_left = respawn_delay
+	defeated.emit()
+
+
+func _update_defeat(delta: float) -> void:
+	_defeated_left = maxf(_defeated_left - delta, 0.0)
+	if is_defeated():
+		return
+	global_position = _spawn_position
+	velocity = Vector2.ZERO
+	_invulnerable_left = 0.0
+	_body.visible = true
+	resonance.visible = true
+	_set_health(max_health)
 
 
 func _update_note() -> void:
@@ -208,6 +354,7 @@ func is_stunned() -> bool:
 
 
 func _update_stun(delta: float) -> void:
+	_stop_wrap()
 	_cancel_attack()
 	note_phase = NotePhase.NONE
 	_note_pending = false
@@ -218,7 +365,7 @@ func _update_stun(delta: float) -> void:
 
 ## Entrada de cualquier ataque de pesadilla. Devuelve si Iris lo desvió, lo bloqueó o lo recibió.
 func receive_attack(source: Node2D) -> HitResult:
-	if is_finishing():
+	if is_finishing() or is_defeated() or _invulnerable_left > 0.0:
 		attack_received.emit(HitResult.IMMUNE, source)
 		return HitResult.IMMUNE
 	var from_front := (source.global_position.x - global_position.x) * facing >= 0.0
@@ -239,8 +386,14 @@ func receive_attack(source: Node2D) -> HitResult:
 			_flash_fork(BLOCK_COLOR)
 			velocity.x = -facing * block_push_speed
 		HitResult.HIT:
-			_blink_ticks_left = HIT_BLINK_TICKS
+			_stop_wrap()
+			_invulnerable_left = hurt_invulnerable_time
+			_blink_ticks_left = maxi(roundi(hurt_invulnerable_time * Engine.physics_ticks_per_second), 1)
 	attack_received.emit(result, source)
+	if result == HitResult.HIT:
+		_set_health(health - 1)
+		if health <= 0:
+			_defeat()
 	return result
 
 
@@ -261,6 +414,8 @@ func _update_feedback() -> void:
 		_fork_pivot.rotation = FORK_FINISHER_WINDUP_POSE
 	else:
 		_fork_pivot.rotation = FORK_POSES[attack_phase]
+	if is_wrapping():
+		_cape.color = _cape_color.lerp(WRAP_COLOR, clampf(1.0 - _wrap_left / wrap_time, 0.0, 1.0))
 	if _flash_ticks_left > 0:
 		_flash_ticks_left -= 1
 		if _flash_ticks_left == 0:
@@ -366,6 +521,7 @@ func _advance_finisher_phase() -> void:
 	match attack_phase:
 		AttackPhase.WINDUP:
 			finisher_target.receive_finisher()
+			_set_yarn(yarn + yarn_per_sleep)
 			_flash_fork(DEFLECT_COLOR)
 			nightmare_slept.emit(finisher_target)
 			_set_attack_phase(AttackPhase.ACTIVE, finisher_active_frames)

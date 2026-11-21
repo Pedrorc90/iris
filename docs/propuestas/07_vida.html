@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta 07 · Vida y arroparse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Pieza 07 · Fase 1 · <a href="../referencia.html" target="_top">volver a la referencia</a></span>
+  <h1>Vida y arroparse</h1>
+  <span class="status done">Hecha · A-A-A, con arroparse en el aire</span>
+  <p class="lead">Los golpes de la pesadilla por fin cuestan: Iris aguanta 5, y puede recuperar uno quedándose quieta un segundo envuelta en la manta.</p>
+</header>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Cada ataque que te <b>alcanza</b> quita 1 golpe de 5. Desviar y bloquear no quitan nada.</li>
+    <li>Tras recibir un golpe, Iris parpadea 0,6 s y en ese tiempo nada más la alcanza.</li>
+    <li>Cada pesadilla que <b>duermes</b> con el remate te da 1 <b>hilo</b> (máximo 3). Es lo que se gasta al arroparse (decisión 1).</li>
+    <li>Manteniendo <b>F</b> (o <b>Y</b>), en el suelo o en el aire, Iris se queda quieta y se arropa: la capa se va llenando de claro durante 1 s y, al completarse, recupera 1 golpe y gasta 1 hilo. Si sigues manteniendo, empieza otro.</li>
+    <li>Soltar, recibir un golpe o quedar aturdida corta el arroparse sin curar ni gastar. No se puede con la vida llena, sin hilo ni mientras golpeas o suena la nota.</li>
+    <li>A 0 golpes, Iris se desvanece y a 1 s reaparece en el inicio con la vida llena (decisión 2).</li>
+    <li>Encima de Iris, una lectura provisional: <code>vida 4/5 · hilo 1</code> (decisión 3).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">mantener F</span><span class="arrow">→</span><span class="step">quieta 1 s</span><span class="arrow">→</span><span class="step">+1 vida · −1 hilo</span><span class="arrow">→</span><span class="step">¿sigue mantenido? otra vez</span>
+  </div>
+  <ul>
+    <li>En <code>iris.gd</code>: <code>health</code>, <code>yarn</code> y señales <code>health_changed(health, max_health)</code>, <code>yarn_changed(yarn)</code> y <code>defeated</code>. El HUD (08) se conectará a ellas.</li>
+    <li>En <code>receive_attack</code>, un <code>HIT</code> resta vida y abre la invulnerabilidad; durante ella el resultado es <code>IMMUNE</code>, como en el remate.</li>
+    <li>El hilo se suma en el fotograma en que el remate duerme a la pesadilla, junto a <code>nightmare_slept</code>. La pesadilla no cambia.</li>
+    <li>Arroparse es un estado más en el tick, después de la Resonancia y antes de la nota: mientras dura, se saltan nota, golpe, movimiento y salto, como en el aturdimiento.</li>
+    <li>Derrota: Iris se oculta, no recibe ataques y al cabo de 1 s vuelve a la posición de <code>_ready</code> con vida llena, Resonancia a 0 y el hilo que tenía.</li>
+    <li>La lectura es un <code>Label</code> creado por código, como la de la nota; se quita con el HUD (08). La capa que se llena es el <code>Cape</code> que ya existe, sin arte nuevo.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/player/iris.gd</td><td>Vida, invulnerabilidad, hilo, arroparse, derrota y lectura</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_vida.gd</td><td>Ver «Pruebas»</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Sección 07 al terminar</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">No toco ninguna escena.</p>
+</section>
+
+<section>
+  <h2>Valores nuevos en el Inspector · grupos «Vida» y «Arroparse»</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor de partida</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">max_health</td><td class="num">5</td><td>Golpes que aguanta</td></tr>
+      <tr><td class="mono">hurt_invulnerable_time</td><td class="num">0,6 s</td><td>Invulnerabilidad tras recibir un golpe</td></tr>
+      <tr><td class="mono">respawn_delay</td><td class="num">1,0 s</td><td>Solo con 2A: tiempo hasta reaparecer</td></tr>
+      <tr><td class="mono">wrap_time</td><td class="num">1,0 s</td><td>Quieta este tiempo para recuperar 1 golpe</td></tr>
+      <tr><td class="mono">max_yarn</td><td class="num">3</td><td>Hilo máximo que puede llevar</td></tr>
+      <tr><td class="mono">yarn_per_sleep</td><td class="num">1</td><td>Hilo que da cada pesadilla dormida</td></tr>
+      <tr><td class="mono">start_yarn</td><td class="num">1</td><td>Hilo al empezar, para probar el arroparse sin rematar antes</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Pruebas que añado</h2>
+  <ul class="checks">
+    <li><span class="todo">—</span><span>Un ataque que alcanza quita 1; desviar y bloquear no; durante 0,6 s el siguiente devuelve <code>IMMUNE</code></span></li>
+    <li><span class="todo">—</span><span>El remate da 1 hilo y no pasa de <code>max_yarn</code></span></li>
+    <li><span class="todo">—</span><span>Mantener arroparse 1 s cura 1 y gasta 1; mantenido más, encadena mientras haya hilo y falte vida</span></li>
+    <li><span class="todo">—</span><span>Soltar antes o recibir un golpe lo corta sin curar ni gastar; con vida llena o sin hilo no empieza; en el aire, sí</span></li>
+    <li><span class="todo">—</span><span>Arropada no se mueve aunque pulses dirección</span></li>
+    <li><span class="todo">—</span><span>A 0 se emite <code>defeated</code>, no recibe ataques y al cabo de 1 s está en el inicio con vida llena</span></li>
+    <li><span class="todo">—</span><span>Las 6 pruebas anteriores siguen pasando</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>La pesadilla ataca cada ~1,2 s y arroparse dura 1 s: curarse delante de ella casi nunca saldrá. Es lo buscado (hay que alejarse o dormirla antes), pero se mira jugando.</li>
+    <li>«Hilo» es un nombre provisional mío; el lore no nombra lo que se recoge al dormir pesadillas.</li>
+  </ul>
+</section>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Qué gasta arroparse?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Hilo provisional: 1 por pesadilla dormida, máximo 3, empieza con 1</div>
+    <div class="option"><b>B</b> · Nada en la Fase 1: se arropa siempre que quiera; el recurso llega con el arte y el lore</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿Qué pasa a 0 golpes?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Se desvanece y a 1 s reaparece en el inicio con la vida llena</div>
+    <div class="option"><b>B</b> · Nada: la vida se queda en 0 y sigues jugando</div>
+  </div>
+  <div class="decision">
+    <h3>3 · ¿Cómo se ve la vida hasta el HUD (08)?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Texto provisional encima de Iris: <code>vida 4/5 · hilo 1</code></div>
+    <div class="option"><b>B</b> · La capa se acorta con cada golpe, adelantando la manta que se deshilacha</div>
+  </div>
+</section>
+
+<section>
+  <h2>Cambios tras aprobar</h2>
+  <ul>
+    <li>Pedro: también se arropa en el aire. Mientras se arropa en el aire sigue cayendo y pierde el control horizontal; su inercia se frena como en el suelo, pero con <code>air_control</code>.</li>
+    <li>Pedro, tras jugarlo: arropada en el aire se queda <b>suspendida</b>, sin gravedad y frenando como en el suelo. Al acabar el arroparse, cae.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

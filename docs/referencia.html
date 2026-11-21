@@ -28,6 +28,7 @@
     <a href="#resonancia"><span class="nav-num">04</span>Resonancia</a>
     <a href="#remate"><span class="nav-num">05</span>Remate</a>
     <a href="#pesadilla"><span class="nav-num">06</span>Pesadilla de prueba</a>
+    <a href="#vida"><span class="nav-num">07</span>Vida y arroparse</a>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
       <summary class="nav-group">Propuestas</summary>
@@ -36,6 +37,7 @@
         <a href="propuestas/04_resonancia.html"><span class="nav-num">04</span>Resonancia · hecha</a>
         <a href="propuestas/05_remate.html"><span class="nav-num">05</span>Remate · hecha</a>
         <a href="propuestas/06_pesadilla.html"><span class="nav-num">06</span>Pesadilla · hecha</a>
+        <a href="propuestas/07_vida.html"><span class="nav-num">07</span>Vida y arroparse · hecha</a>
       </div>
     </details>
   </nav>
@@ -67,7 +69,7 @@
     <li><span class="pass">HECHO</span><span>04 · Resonancia de Iris y de la pesadilla</span></li>
     <li><span class="pass">HECHO</span><span>05 · Remate</span></li>
     <li><span class="pass">HECHO</span><span>06 · Pesadilla de prueba</span></li>
-    <li><span class="todo">—</span><span>07 · Vida y arroparse</span></li>
+    <li><span class="pass">HECHO</span><span>07 · Vida y arroparse</span></li>
     <li><span class="todo">—</span><span>08 · HUD de depuración</span></li>
     <li><span class="todo">—</span><span>09 · Sesión de ajuste</span></li>
   </ul>
@@ -109,7 +111,8 @@
 "$GODOT" --headless --path . --script res://tests/test_nota.gd
 "$GODOT" --headless --path . --script res://tests/test_resonancia.gd
 "$GODOT" --headless --path . --script res://tests/test_remate.gd
-"$GODOT" --headless --path . --script res://tests/test_pesadilla.gd</pre>
+"$GODOT" --headless --path . --script res://tests/test_pesadilla.gd
+"$GODOT" --headless --path . --script res://tests/test_vida.gd</pre>
 </section>
 
 <!-- ===================================================================== -->
@@ -389,7 +392,7 @@
   <span class="status done">Hecha</span>
 
   <h3>Cómo se siente</h3>
-  <p>Un bloque de tinta con un ojo, algo más alto que Iris, camina hacia ella y se para a 200 px. Se gira, elige un ataque al azar y su cuerpo se llena de abajo arriba; el golpe cae <b>justo al llenarse</b>. El <b>zarpazo</b> se llena en morado en 0,6 s y llega lejos; el <b>picotazo</b> se llena en naranja en 0,25 s y llega corto. Tras cada ataque descansa 0,8 s sin girarse: si saltas por encima, te queda de espaldas. Desviar el picotazo llena su Resonancia más que desviar el zarpazo. Desvelada se queda quieta y en dorado; rematada, duerme 3 s en gris azulado y despierta a 0. Tus golpes no interrumpen su ataque.</p>
+  <p>Un bloque de tinta con un ojo, algo más alto que Iris, camina hacia ella y se para a 200 px (a 130 si va a picar). Se gira, elige un ataque al azar y su cuerpo se llena de abajo arriba; el golpe cae <b>justo al llenarse</b>. El <b>zarpazo</b> se llena en morado en 0,6 s y llega lejos; el <b>picotazo</b> se llena en naranja en 0,25 s y llega corto. Tras cada ataque descansa 0,8 s sin girarse: si saltas por encima, te queda de espaldas. Desviar el picotazo llena su Resonancia más que desviar el zarpazo. Desvelada se queda quieta y en dorado; rematada, duerme 3 s en gris azulado y despierta a 0. Tus golpes no interrumpen su ataque.</p>
 
   <h3>Ataques</h3>
   <div class="table-wrap"><table>
@@ -405,7 +408,8 @@
     <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
     <tbody>
       <tr><td class="mono">walk_speed</td><td class="num">140 px/s</td><td>Velocidad al acercarse</td></tr>
-      <tr><td class="mono">attack_distance</td><td class="num">200 px</td><td>Distancia a Iris a la que se para y ataca</td></tr>
+      <tr><td class="mono">attack_distance</td><td class="num">200 px</td><td>Distancia a Iris a la que se para y elige ataque</td></tr>
+      <tr><td class="mono">peck_distance</td><td class="num">130 px</td><td>Para picar se acerca hasta aquí antes del aviso (arreglo de la 07)</td></tr>
       <tr><td class="mono">rest_time</td><td class="num">0,8 s</td><td>Descanso entre ataques, sin girarse</td></tr>
       <tr><td class="mono">claw_windup · claw_active</td><td class="num">0,6 s · 0,1 s</td><td>Zarpazo</td></tr>
       <tr><td class="mono">peck_windup · peck_active</td><td class="num">0,25 s · 0,08 s</td><td>Picotazo</td></tr>
@@ -428,7 +432,7 @@
 
   <h3>Pruebas · <code>tests/test_pesadilla.gd</code></h3>
   <ul class="checks">
-    <li><span class="pass">OK</span><span>Se acerca, se para a 200 px mirando a Iris y su ataque llama a <code>receive_attack</code> una vez</span></li>
+    <li><span class="pass">OK</span><span>Se para a 200 px para el zarpazo y a 130 para el picotazo, mirando a Iris; los dos alcanzan a Iris quieta, una vez</span></li>
     <li><span class="pass">OK</span><span>El zarpazo golpea a los 36 ticks y el picotazo a los 15–16</span></li>
     <li><span class="pass">OK</span><span>No se gira durante el descanso; al acabarlo, sí</span></li>
     <li><span class="pass">OK</span><span>Desvelada y dormida no atacan; despierta con la Resonancia a 0</span></li>
@@ -440,11 +444,56 @@
 </section>
 
 <!-- ===================================================================== -->
+<section id="vida" class="piece" data-view>
+  <span class="eyebrow">Pieza 07 · <a href="propuestas/07_vida.html">propuesta</a></span>
+  <h2>Vida y arroparse</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Iris aguanta 5 golpes. Cada ataque que la <b>alcanza</b> quita 1 y la deja 0,6 s parpadeando, sin que nada más la alcance; desviar y bloquear no quitan nada. Cada pesadilla dormida con el remate da 1 <b>hilo</b> (máximo 3; se empieza con 1). Manteniendo <b>F</b> (o <b>Y</b>) se <b>arropa</b>: no responde a la dirección, la capa se aclara durante 1 s y al completarse recupera 1 golpe y gasta 1 hilo; si sigue manteniendo, encadena otro. En el aire se queda <b>suspendida</b> mientras se arropa y cae al acabar. Soltar o recibir un golpe lo corta sin curar ni gastar. A 0 golpes se desvanece y al cabo de 1 s reaparece en el inicio con la vida llena. Encima de Iris, la lectura provisional <code>vida 4/5 · hilo 1</code>.</p>
+
+  <h3>Valores · grupos «Vida» y «Arroparse»</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">max_health</td><td class="num">5</td><td>Golpes que aguanta</td></tr>
+      <tr><td class="mono">hurt_invulnerable_time</td><td class="num">0,6 s</td><td>Invulnerabilidad y parpadeo tras recibir un golpe</td></tr>
+      <tr><td class="mono">respawn_delay</td><td class="num">1,0 s</td><td>Tiempo hasta reaparecer en el inicio</td></tr>
+      <tr><td class="mono">wrap_time</td><td class="num">1,0 s</td><td>Arropada este tiempo para recuperar 1 golpe</td></tr>
+      <tr><td class="mono">max_yarn · yarn_per_sleep · start_yarn</td><td class="num">3 · 1 · 1</td><td>Hilo máximo, por pesadilla dormida y al empezar</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li><code>health</code> y <code>yarn</code> en <code>iris.gd</code>, con señales <code>health_changed(health, max_health)</code>, <code>yarn_changed(yarn)</code> y <code>defeated</code> para el HUD (08).</li>
+    <li>Un <code>HIT</code> resta vida y abre la invulnerabilidad; durante ella, en el remate y derrotada, <code>receive_attack</code> devuelve <code>IMMUNE</code>.</li>
+    <li>Arroparse va en el tick tras la Resonancia: mientras dura se saltan nota, golpe, movimiento, salto y gravedad. Solo empieza sin golpe ni nota en curso, con hilo y con vida por recuperar.</li>
+    <li>El hilo se suma en el fotograma en que el remate duerme a la pesadilla.</li>
+    <li>Derrota: oculta a Iris, Resonancia a 0 y, al cabo de <code>respawn_delay</code>, vuelta a la posición de <code>_ready</code> con vida llena y el hilo que tenía.</li>
+    <li>La lectura de vida es un <code>Label</code> por código, a 300 px sobre los pies; se quita con el HUD (08).</li>
+  </ul>
+
+  <h3>Pruebas · <code>tests/test_vida.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Alcanzar quita 1; justo después, <code>IMMUNE</code>; desviar y bloquear no quitan</span></li>
+    <li><span class="pass">OK</span><span>El remate da 1 hilo, sin pasar de 3</span></li>
+    <li><span class="pass">OK</span><span>1 s arropada cura 1 y gasta 1; mantenido, encadena; con la vida llena para</span></li>
+    <li><span class="pass">OK</span><span>Con vida llena o sin hilo no empieza; soltar antes o un golpe lo cortan sin curar ni gastar</span></li>
+    <li><span class="pass">OK</span><span>Arropada no se mueve; en el aire se queda suspendida, se cura y al soltar cae</span></li>
+    <li><span class="pass">OK</span><span>A 0 emite <code>defeated</code>, no recibe ataques y a 1 s vuelve al inicio con la vida llena</span></li>
+  </ul>
+  <p class="note"><b>Trampa de las pruebas:</b> la invulnerabilidad y la derrota rompen las pruebas que lanzan ataques seguidos. <code>test_nota</code> y <code>test_resonancia</code> ponen <code>hurt_invulnerable_time = 0</code> y 99 de vida.</p>
+  <p class="note">Jugado por Pedro: correcto. Tras jugarlo pidió que arropada en el aire se quede suspendida.</p>
+</section>
+
+<!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
     <li>¿Castigo por machacar la nota (anti-spam)? Se mira en la sesión de ajuste (09).</li>
     <li>¿Golpear con la nota mantenida debería soltar la guardia y golpear? Ahora no se puede.</li>
+    <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
   </ul>
 </section>
 
@@ -461,6 +510,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-11-22</td><td>07 · Vida y arroparse (también suspendida en el aire); el picotazo se acerca a 130 px</td><td class="num">—</td></tr>
       <tr><td class="num">2026-11-21</td><td>06 · Pesadilla de prueba; se borra el metrónomo</td><td class="num">ce2a485</td></tr>
       <tr><td class="num">2026-11-21</td><td>05 · Remate sobre el metrónomo Desvelado</td><td class="num">f6d0050</td></tr>
       <tr><td class="num">2026-11-21</td><td>04 · Resonancia de Iris y del metrónomo</td><td class="num">a23327a</td></tr>
