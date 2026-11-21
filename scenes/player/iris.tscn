@@ -1,0 +1,104 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/iris.gd" id="1_iris"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 22.0
+height = 128.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit1"]
+size = Vector2(140, 150)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit2"]
+size = Vector2(150, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit3"]
+size = Vector2(190, 190)
+
+[node name="Iris" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_iris")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -64)
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="Body" type="Node2D" parent="."]
+
+[node name="Cape" type="Polygon2D" parent="Body"]
+color = Color(0.478, 0.271, 0.659, 1)
+polygon = PackedVector2Array(-6, -104, -30, -80, -44, -30, -54, -6, -30, -12, -12, -20, -2, -60)
+
+[node name="LegBack" type="Line2D" parent="Body"]
+points = PackedVector2Array(-6, -34, -10, 0)
+width = 6.0
+default_color = Color(0.078, 0.086, 0.102, 1)
+
+[node name="LegFront" type="Line2D" parent="Body"]
+points = PackedVector2Array(6, -34, 10, 0)
+width = 6.0
+default_color = Color(0.078, 0.086, 0.102, 1)
+
+[node name="Gown" type="Polygon2D" parent="Body"]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-12, -104, 12, -104, 24, -60, 34, -30, -34, -30, -24, -60)
+
+[node name="Hair" type="Polygon2D" parent="Body"]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(22.0, -132.0, 20.8, -124.6, 17.4, -117.9, 12.1, -112.6, 5.4, -109.2, -2.0, -108.0, -9.4, -109.2, -16.1, -112.6, -21.4, -117.9, -24.8, -124.6, -26.0, -132.0, -24.8, -139.4, -21.4, -146.1, -16.1, -151.4, -9.4, -154.8, -2.0, -156.0, 5.4, -154.8, 12.1, -151.4, 17.4, -146.1, 20.8, -139.4)
+
+[node name="Face" type="Polygon2D" parent="Body"]
+color = Color(0.957, 0.937, 0.894, 1)
+polygon = PackedVector2Array(21.0, -128.0, 20.2, -122.7, 17.8, -118.0, 14.0, -114.2, 9.3, -111.8, 4.0, -111.0, -1.3, -111.8, -6.0, -114.2, -9.8, -118.0, -12.2, -122.7, -13.0, -128.0, -12.2, -133.3, -9.8, -138.0, -6.0, -141.8, -1.3, -144.2, 4.0, -145.0, 9.3, -144.2, 14.0, -141.8, 17.8, -138.0, 20.2, -133.3)
+
+[node name="Fringe" type="Polygon2D" parent="Body"]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-14, -140, 4, -154, 22, -144, 24, -132, 16, -138, 10, -130, 2, -138, -6, -130)
+
+[node name="ForkPivot" type="Node2D" parent="Body"]
+position = Vector2(30, -90)
+
+[node name="Fork" type="Line2D" parent="Body/ForkPivot"]
+points = PackedVector2Array(0, 90, 0, -60, 0, -60, -8, -66, -8, -110, 0, -60, 8, -66, 8, -110)
+width = 4.0
+default_color = Color(0.078, 0.086, 0.102, 1)
+
+[node name="Hitboxes" type="Node2D" parent="Body"]
+
+[node name="Hit1" type="Area2D" parent="Body/Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitboxes/Hit1"]
+position = Vector2(90, -110)
+shape = SubResource("RectangleShape2D_hit1")
+
+[node name="Hit2" type="Area2D" parent="Body/Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitboxes/Hit2"]
+position = Vector2(95, -105)
+shape = SubResource("RectangleShape2D_hit2")
+
+[node name="Hit3" type="Area2D" parent="Body/Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitboxes/Hit3"]
+position = Vector2(110, -95)
+shape = SubResource("RectangleShape2D_hit3")
+
+[node name="Arm" type="Line2D" parent="Body"]
+points = PackedVector2Array(4, -98, 18, -80, 30, -90)
+width = 5.0
+default_color = Color(0.078, 0.086, 0.102, 1)
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, -160)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0

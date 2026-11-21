@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://cdlmw4woqcb5r"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/iris.tscn" id="1_iris"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Floor"]
+size = Vector2(3600, 200)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_WallLeft"]
+size = Vector2(200, 1200)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_WallRight"]
+size = Vector2(200, 1200)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Ledge1"]
+size = Vector2(320, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Ledge2"]
+size = Vector2(280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Ledge3"]
+size = Vector2(320, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Step"]
+size = Vector2(400, 80)
+
+[node name="BosquePrueba" type="Node2D" unique_id=249034475]
+
+[node name="Paper" type="ColorRect" parent="." unique_id=1529963494]
+offset_left = -1000.0
+offset_top = -1000.0
+offset_right = 5000.0
+offset_bottom = 2000.0
+mouse_filter = 2
+color = Color(0.957, 0.937, 0.894, 1)
+
+[node name="World" type="Node2D" parent="." unique_id=1738438800]
+
+[node name="Floor" type="StaticBody2D" parent="World" unique_id=2117701799]
+position = Vector2(1600, 1100)
+
+[node name="Shape" type="CollisionShape2D" parent="World/Floor" unique_id=224646555]
+shape = SubResource("RectangleShape2D_Floor")
+
+[node name="Ink" type="Polygon2D" parent="World/Floor" unique_id=1521903355]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-1800, -100, 1800, -100, 1800, 100, -1800, 100)
+
+[node name="WallLeft" type="StaticBody2D" parent="World" unique_id=1288453316]
+position = Vector2(-100, 600)
+
+[node name="Shape" type="CollisionShape2D" parent="World/WallLeft" unique_id=821024651]
+shape = SubResource("RectangleShape2D_WallLeft")
+
+[node name="Ink" type="Polygon2D" parent="World/WallLeft" unique_id=1554111661]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-100, -600, 100, -600, 100, 600, -100, 600)
+
+[node name="WallRight" type="StaticBody2D" parent="World" unique_id=87183452]
+position = Vector2(3500, 600)
+
+[node name="Shape" type="CollisionShape2D" parent="World/WallRight" unique_id=1640223521]
+shape = SubResource("RectangleShape2D_WallRight")
+
+[node name="Ink" type="Polygon2D" parent="World/WallRight" unique_id=1121422625]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-100, -600, 100, -600, 100, 600, -100, 600)
+
+[node name="Ledge1" type="StaticBody2D" parent="World" unique_id=310638883]
+position = Vector2(900, 860)
+
+[node name="Shape" type="CollisionShape2D" parent="World/Ledge1" unique_id=1934247548]
+shape = SubResource("RectangleShape2D_Ledge1")
+
+[node name="Ink" type="Polygon2D" parent="World/Ledge1" unique_id=340779281]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-160, -20, 160, -20, 160, 20, -160, 20)
+
+[node name="Ledge2" type="StaticBody2D" parent="World" unique_id=1739389850]
+position = Vector2(1350, 700)
+
+[node name="Shape" type="CollisionShape2D" parent="World/Ledge2" unique_id=113979119]
+shape = SubResource("RectangleShape2D_Ledge2")
+
+[node name="Ink" type="Polygon2D" parent="World/Ledge2" unique_id=1621716004]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-140, -20, 140, -20, 140, 20, -140, 20)
+
+[node name="Ledge3" type="StaticBody2D" parent="World" unique_id=1698570177]
+position = Vector2(1800, 560)
+
+[node name="Shape" type="CollisionShape2D" parent="World/Ledge3" unique_id=221742971]
+shape = SubResource("RectangleShape2D_Ledge3")
+
+[node name="Ink" type="Polygon2D" parent="World/Ledge3" unique_id=1531148296]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-160, -20, 160, -20, 160, 20, -160, 20)
+
+[node name="Step" type="StaticBody2D" parent="World" unique_id=1976977036]
+position = Vector2(2600, 960)
+
+[node name="Shape" type="CollisionShape2D" parent="World/Step" unique_id=1275838810]
+shape = SubResource("RectangleShape2D_Step")
+
+[node name="Ink" type="Polygon2D" parent="World/Step" unique_id=185613076]
+color = Color(0.078, 0.086, 0.102, 1)
+polygon = PackedVector2Array(-200, -40, 200, -40, 200, 40, -200, 40)
+
+[node name="Iris" parent="." unique_id=1859241416 instance=ExtResource("1_iris")]
+position = Vector2(300, 990)

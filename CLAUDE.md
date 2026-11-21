@@ -1,0 +1,74 @@
+# Iris · contexto para Claude Code
+
+Metroidvania de acción en 2D hecho en **Godot 4.7.1** con GDScript. Una niña sonámbula, Iris, recorre un
+sueño compartido con un diapasón: desvía pesadillas y recupera las notas de una canción de cuna rota.
+Pedro dirige y decide; Claude programa, propone y prueba.
+
+## Documentos de diseño (fuente de verdad)
+
+- Diseño en una página (mecánicas, controles, alcance): https://claude.ai/artifact/FLJ1c5pxiAMGicxAMnXiVZ
+- Lore: https://claude.ai/artifact/FzsqKJLdxAkxfydChV1Gsu
+- Roadmap: https://claude.ai/artifact/9XRQearQ1zXtiqS27EkHSF
+- Lienzo de arte (estilo tinta y vidrio, Iris, escenas): https://claude.ai/artifact/AYRwtsMXwLLAGgJJyHdizN
+
+Si algo de aquí contradice esos documentos, pregunta a Pedro antes de elegir.
+
+## Fase actual: 1 · Prototipo de sensaciones
+
+Objetivo: que pelear con cajas ya divierta. **Sin arte**: formas planas, como la Iris provisional de
+`scenes/player/iris.tscn`. El arte, los shaders y la animación son la Fase 2.
+
+Orden de trabajo, una pieza cada vez, jugable y probada antes de pasar a la siguiente:
+
+- [x] Correr y saltar (salto variable, coyote time, buffer)
+- [x] Golpe de horquilla: combo de 3, de arriba abajo, con hitbox por golpe
+- [ ] La nota (desvío): ventana perfecta de 6 fotogramas; fuera de ella, bloqueo
+- [ ] Resonancia (postura) de Iris y de la pesadilla; llena = Desvelada
+- [ ] Remate: dormir a la pesadilla Desvelada
+- [ ] Pesadilla de prueba: un ataque telegrafiado y otro rápido, para practicar el desvío
+- [ ] Vida de Iris (5 golpes) y arroparse (quieta 1 s, recupera 1 golpe)
+- [ ] HUD de depuración provisional: vida, Resonancias y fotogramas de la ventana de desvío
+- [ ] Sesión de ajuste con Pedro
+
+## Valores de partida (se ajustan jugando)
+
+| Mecánica | Valor |
+| --- | --- |
+| Carrera | 420 px/s |
+| Salto | 210 px de alto, 0,38 s subida, 0,30 s caída |
+| Golpe | 1 fotograma de anticipación, 1 activo, 3 de recuperación, a 12 fps de animación (0,42 s) |
+| Desvío perfecto | 6 fotogramas a 60 fps (100 ms) |
+| Vida | 5 golpes |
+
+Física a 60 ticks por segundo. Resolución base 1920 × 1080; Iris mide unos 160 px.
+
+## Convenciones
+
+- Archivos y carpetas en `snake_case`; nodos en `PascalCase`; acciones de entrada en inglés (`attack`, `note`…).
+- Identificadores en inglés, comentarios y textos en español.
+- Todo valor de juego va en `@export` con un comentario `##`, agrupado con `@export_group`, para ajustarlo desde el Inspector.
+- Tipado estático en GDScript (`var x := 1.0`, funciones con tipos de retorno).
+- Capas de física: 1 `mundo`, 2 `iris`, 3 `pesadillas`.
+- Las acciones de entrada ya existen en `project.godot`: `move_left`, `move_right`, `jump`, `attack`, `note`,
+  `element`, `switch_note`, `wrap`, `interact`. No las renombres.
+
+## Cómo probar
+
+`GODOT` es la ruta al ejecutable de Godot 4.7.1 en el PC de Pedro.
+
+```bash
+"$GODOT" --headless --path . --import                                # reimporta y muestra errores de scripts
+"$GODOT" --headless --path . --script res://tests/test_movimiento.gd # prueba de movimiento; sale con 0 si pasa
+```
+
+- Cada mecánica nueva lleva su prueba en `tests/` con el mismo estilo: escena cargada, entradas simuladas con
+  `Input.action_press`, comprobaciones con `_check` y `quit(1)` si algo falla.
+- Ejecuta todas las pruebas después de cada cambio.
+- Las pruebas comprueban números; la sensación la juzga Pedro jugando. Al terminar una pieza, dile qué probar.
+
+## Reglas de trabajo
+
+- Cambios pequeños, con un commit por pieza terminada.
+- Si Pedro tiene una escena abierta en el editor, Godot puede sobrescribir los cambios hechos al `.tscn` desde
+  fuera: avísale para que la recargue o la cierre.
+- No añadas arte, audio ni addons sin preguntar.

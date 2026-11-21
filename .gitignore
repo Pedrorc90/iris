@@ -1,0 +1,8 @@
+# Godot
+.godot/
+*.translation
+export/
+export_presets.cfg
+# Sistema
+.DS_Store
+Thumbs.db
