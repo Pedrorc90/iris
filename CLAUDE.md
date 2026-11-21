@@ -23,7 +23,7 @@ Orden de trabajo, una pieza cada vez, jugable y probada antes de pasar a la sigu
 - [x] Correr y saltar (salto variable, coyote time, buffer)
 - [x] Golpe de horquilla: combo de 3, de arriba abajo, con hitbox por golpe
 - [x] La nota (desvío): ventana perfecta de 6 fotogramas; fuera de ella, bloqueo
-- [ ] Resonancia (postura) de Iris y de la pesadilla; llena = Desvelada
+- [x] Resonancia (postura) de Iris y de la pesadilla; llena = Desvelada
 - [ ] Remate: dormir a la pesadilla Desvelada
 - [ ] Pesadilla de prueba: un ataque telegrafiado y otro rápido, para practicar el desvío
 - [ ] Vida de Iris (5 golpes) y arroparse (quieta 1 s, recupera 1 golpe)

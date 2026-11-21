@@ -53,6 +53,10 @@ extends CharacterBody2D
 ## Velocidad del empujón hacia atrás al bloquear (px/s).
 @export var block_push_speed := 480.0
 
+@export_group("Resonancia")
+## Lo que llena a Iris cada bloqueo; llena, queda Desvelada y aturdida.
+@export var block_resonance := 25.0
+
 ## Un golpe del combo ha tocado algo de la capa pesadillas.
 signal hit_landed(target: Node2D, step: int)
 ## Un ataque ha llegado a Iris: desviado, bloqueado o recibido.
@@ -107,6 +111,7 @@ var _timing_label: Label
 @onready var _fork_pivot: Node2D = $Body/ForkPivot
 @onready var _fork: Line2D = $Body/ForkPivot/Fork
 @onready var _hitboxes: Array[Area2D] = [$Body/Hitboxes/Hit1, $Body/Hitboxes/Hit2, $Body/Hitboxes/Hit3]
+@onready var resonance: Resonance = $Resonance
 
 
 func _ready() -> void:
@@ -128,11 +133,15 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var on_floor := is_on_floor()
 	_update_timers(delta, on_floor)
-	_update_note()
-	_update_attack(delta)
+	if is_stunned():
+		_update_stun(delta)
+	else:
+		_update_note()
+		_update_attack(delta)
 	_update_feedback()
-	_move_horizontal(delta, on_floor)
-	_jump()
+	if not is_stunned():
+		_move_horizontal(delta, on_floor)
+		_jump()
 	_apply_gravity(delta)
 	move_and_slide()
 
@@ -177,6 +186,20 @@ func _cancel_attack() -> void:
 	_attack_buffer_left = 0.0
 
 
+## Iris Desvelada: aturdida, sin nota ni golpe y frenando hasta que vuelva a 0.
+func is_stunned() -> bool:
+	return resonance.is_unsettled()
+
+
+func _update_stun(delta: float) -> void:
+	_cancel_attack()
+	note_phase = NotePhase.NONE
+	_note_pending = false
+	_buffer_left = 0.0
+	if is_on_floor():
+		velocity.x = move_toward(velocity.x, 0.0, deceleration * delta)
+
+
 ## Entrada de cualquier ataque de pesadilla. Devuelve si Iris lo desvió, lo bloqueó o lo recibió.
 func receive_attack(source: Node2D) -> HitResult:
 	var from_front := (source.global_position.x - global_position.x) * facing >= 0.0
@@ -185,6 +208,7 @@ func receive_attack(source: Node2D) -> HitResult:
 		result = HitResult.DEFLECTED
 	elif from_front and note_phase == NotePhase.GUARD:
 		result = HitResult.BLOCKED
+		resonance.add(block_resonance)
 	if from_front and is_noting():
 		note_timing.emit(-_note_ticks)
 	elif from_front:
@@ -287,6 +311,10 @@ func _on_hitbox_touched(target: Node2D) -> void:
 		return
 	_hit_targets.append(target)
 	hit_landed.emit(target, combo_step)
+	# La hurtbox suele ser hija de quien recibe el golpe.
+	var receiver: Node = target if target.has_method("receive_hit") else target.get_parent()
+	if receiver != null and receiver.has_method("receive_hit"):
+		receiver.receive_hit(combo_step)
 
 
 func is_attacking() -> bool:

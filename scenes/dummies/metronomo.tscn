@@ -1,9 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/dummies/metronomo.gd" id="1_metronomo"]
+[ext_resource type="Script" path="res://scripts/combat/resonance.gd" id="2_resonance"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
 size = Vector2(140, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(80, 140)
 
 [node name="Metronomo" type="Node2D"]
 script = ExtResource("1_metronomo")
@@ -24,3 +28,19 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Hitbox"]
 position = Vector2(-110, -80)
 shape = SubResource("RectangleShape2D_attack")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -70)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="Resonance" type="Node2D" parent="."]
+position = Vector2(0, -170)
+script = ExtResource("2_resonance")
+drain_delay = 1.5
+drain_rate = 25.0
+unsettled_time = 2.0

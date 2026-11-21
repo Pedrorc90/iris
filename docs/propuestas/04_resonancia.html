@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta 04 · Resonancia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Pieza 04 · Fase 1 · <a href="../referencia.html" target="_top">volver a la referencia</a></span>
+  <h1>Resonancia (postura)</h1>
+  <span class="status done">Hecha · A-A-A</span>
+  <p class="lead">Desviar y golpear irá llenando la Resonancia de la pesadilla hasta dejarla Desvelada; bloquear demasiado llenará la de Iris.</p>
+</header>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Encima de Iris y del metrónomo aparece una <b>barra fina</b> provisional: su Resonancia (decisión 3).</li>
+    <li>Cada <b>desvío</b> llena mucho la del metrónomo: con 3 seguidos queda <b>Desvelado</b>.</li>
+    <li>Cada <b>golpe</b> de horquilla que le aciertas la llena un poco; el tercero del combo, el doble (decisión 2).</li>
+    <li>Desvelado, el metrónomo deja de atacar 2 s y su caja se pone dorada. Es la ventana donde irá el remate (pieza 05); por ahora, al acabar, su Resonancia vuelve a 0.</li>
+    <li>Cada <b>bloqueo</b> llena la de Iris: al 4.º seguido queda Desvelada y se queda aturdida 1 s, sin poder moverse ni actuar (decisión 1).</li>
+    <li>Si dejas de recibir, cualquiera de las dos barras se vacía sola tras una pausa corta.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">recibe</span><span class="arrow">→</span><span class="step">llena</span><span class="arrow">→</span><span class="step">pausa sin recibir</span><span class="arrow">→</span><span class="step">se vacía</span>
+    <span class="arrow">·</span><span class="step">llena → Desvelada N s → vuelve a 0</span>
+  </div>
+  <ul>
+    <li>Nodo nuevo <code>Resonance</code> (<code>Node2D</code>, <code>class_name</code>) reutilizable: <code>add(amount)</code>, <code>is_unsettled()</code>, señales <code>changed(value, max_value)</code>, <code>unsettled</code> y <code>settled</code>. Dibuja su propia barra con <code>_draw</code>. Lo usarán Iris, el metrónomo y la pesadilla de prueba (06).</li>
+    <li>Cuánto llena cada cosa lo decide quien recibe: los valores viven en el Inspector de Iris o del metrónomo, no en el atacante.</li>
+    <li>Metrónomo: usa el resultado que ya devuelve <code>receive_attack</code>; si es <code>DEFLECTED</code>, se llena el suyo. Desvelado, no ataca y su ciclo se reinicia al acabar.</li>
+    <li>Golpes de Iris: le añado al metrónomo una <i>hurtbox</i> en la capa 3. Iris, al tocarla, llama a <code>receive_hit(step)</code> del dueño si existe (la pareja de <code>receive_attack</code>). <code>hit_landed</code> sigue igual.</li>
+    <li>Iris Desvelada: corta golpe y nota, ignora entradas y frena. Un ataque en ese segundo alcanza siempre.</li>
+    <li>Orden en el tick de Iris: temporizadores → <b>Resonancia</b> → nota → golpe → movimiento. La Resonancia va antes para bloquear el resto si está Desvelada.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scripts/combat/resonance.gd</td><td>El nodo reutilizable: llenar, vaciar, Desvelada, barra</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/player/iris.gd</td><td>Bloqueo llena su Resonancia, aturdimiento, <code>receive_hit</code> al acertar</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris.tscn</td><td>Nodo <code>Resonance</code> encima de la cabeza</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/dummies/metronomo.gd</td><td>Resonancia, <code>receive_hit</code>, pausa y color al quedar Desvelado</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/dummies/metronomo.tscn</td><td>Nodos <code>Resonance</code> y <code>Hurtbox</code> (capa 3)</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_resonancia.gd</td><td>Ver «Pruebas»</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Sección 04 al terminar</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Toco dos <code>.tscn</code>: si tienes <code>iris.tscn</code> o <code>metronomo.tscn</code> abiertas en el editor, ciérralas antes.</p>
+</section>
+
+<section>
+  <h2>Valores nuevos en el Inspector</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor de partida</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Resonance.max_value</td><td class="num">100</td><td>Lo que cabe antes de quedar Desvelada</td></tr>
+      <tr><td class="mono">Resonance.drain_delay</td><td class="num">1,0 s (Iris) · 1,5 s (metr.)</td><td>Pausa sin recibir antes de empezar a vaciarse</td></tr>
+      <tr><td class="mono">Resonance.drain_rate</td><td class="num">40 /s (Iris) · 25 /s (metr.)</td><td>Velocidad de vaciado</td></tr>
+      <tr><td class="mono">Resonance.unsettled_time</td><td class="num">1,0 s (Iris) · 2,0 s (metr.)</td><td>Cuánto dura Desvelada</td></tr>
+      <tr><td class="mono">iris.block_resonance</td><td class="num">25</td><td>Lo que llena a Iris cada bloqueo (4 = Desvelada)</td></tr>
+      <tr><td class="mono">metronomo.deflect_resonance</td><td class="num">34</td><td>Lo que le llena cada desvío (3 = Desvelado)</td></tr>
+      <tr><td class="mono">metronomo.hit_resonance</td><td class="num">8 · 8 · 16</td><td>Lo que le llena cada golpe del combo</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Pruebas que añado</h2>
+  <ul class="checks">
+    <li><span class="todo">—</span><span><code>Resonance</code>: llena, no pasa del máximo, se vacía solo tras la pausa y vuelve a 0 al acabar la Desvelada</span></li>
+    <li><span class="todo">—</span><span>3 desvíos dejan Desvelado al metrónomo, que no ataca durante 2 s</span></li>
+    <li><span class="todo">—</span><span>Un combo completo le suma 8 + 8 + 16 y cada golpe cuenta una vez</span></li>
+    <li><span class="todo">—</span><span>4 bloqueos dejan Desvelada a Iris: no se mueve, no golpea, no hace sonar la nota y un ataque la alcanza</span></li>
+    <li><span class="todo">—</span><span>Un golpe recibido (<code>HIT</code>) no llena la Resonancia de Iris</span></li>
+    <li><span class="todo">—</span><span><code>test_movimiento</code>, <code>test_golpe</code> y <code>test_nota</code> siguen pasando</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>El metrónomo ataca cada 1,5 s y el vaciado empieza a 1,5 s: un desvío por ciclo apenas deja vaciarse. Si queda demasiado fácil, subo el vaciado; se ajusta jugando.</li>
+    <li>La <i>hurtbox</i> en la capa 3 podría tocar a la hitbox del propio metrónomo; la dejo con máscara 0 para que solo la detecten a ella.</li>
+  </ul>
+</section>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Qué le pasa a Iris Desvelada?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Aturdida 1 s: no se mueve ni actúa, y cualquier ataque la alcanza</div>
+    <div class="option"><b>B</b> · Solo pierde la nota 1,5 s; puede moverse y golpear</div>
+    <div class="option"><b>C</b> · Nada todavía; se decide con la vida (07)</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿Los golpes de Iris llenan la Resonancia de la pesadilla?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Sí, poco (8 · 8 · 16); el desvío sigue siendo la vía principal</div>
+    <div class="option"><b>B</b> · No, solo el desvío</div>
+  </div>
+  <div class="decision">
+    <h3>3 · ¿Cómo se ve la Resonancia hasta el HUD (08)?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Barra fina encima de cada uno, dibujada por el propio nodo; se quita en la 08</div>
+    <div class="option"><b>B</b> · Solo un color que se intensifica en el cuerpo</div>
+  </div>
+</section>
+
+<section>
+  <h2>Cambios tras aprobar</h2>
+  <ul>
+    <li>La barra del metrónomo también se pone dorada al quedar Desvelado, no solo la caja.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

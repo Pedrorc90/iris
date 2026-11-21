@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/iris.gd" id="1_iris"]
+[ext_resource type="Script" path="res://scripts/combat/resonance.gd" id="2_resonance"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 22.0
@@ -102,3 +103,7 @@ default_color = Color(0.078, 0.086, 0.102, 1)
 position = Vector2(0, -160)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
+
+[node name="Resonance" type="Node2D" parent="."]
+position = Vector2(0, -200)
+script = ExtResource("2_resonance")
