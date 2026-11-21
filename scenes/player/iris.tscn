@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/iris.gd" id="1_iris"]
 [ext_resource type="Script" path="res://scripts/combat/resonance.gd" id="2_resonance"]
@@ -15,6 +15,9 @@ size = Vector2(150, 160)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit3"]
 size = Vector2(190, 190)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_finisher"]
+size = Vector2(160, 160)
 
 [node name="Iris" type="CharacterBody2D"]
 collision_layer = 2
@@ -107,3 +110,11 @@ position_smoothing_speed = 6.0
 [node name="Resonance" type="Node2D" parent="."]
 position = Vector2(0, -200)
 script = ExtResource("2_resonance")
+
+[node name="FinisherReach" type="Area2D" parent="Body"]
+collision_layer = 0
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape2D" parent="Body/FinisherReach"]
+position = Vector2(90, -80)
+shape = SubResource("RectangleShape2D_finisher")

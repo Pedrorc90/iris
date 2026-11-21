@@ -57,23 +57,35 @@ extends CharacterBody2D
 ## Lo que llena a Iris cada bloqueo; llena, queda Desvelada y aturdida.
 @export var block_resonance := 25.0
 
+@export_group("Remate")
+## Fotogramas de anticipación del remate, a attack_anim_fps.
+@export_range(1, 10) var finisher_windup_frames := 3
+## Fotogramas activos: en el primero duerme a la pesadilla.
+@export_range(1, 10) var finisher_active_frames := 1
+## Fotogramas de recuperación; la nota no los corta.
+@export_range(1, 10) var finisher_recovery_frames := 4
+
 ## Un golpe del combo ha tocado algo de la capa pesadillas.
 signal hit_landed(target: Node2D, step: int)
-## Un ataque ha llegado a Iris: desviado, bloqueado o recibido.
+## Un ataque ha llegado a Iris: desviado, bloqueado, recibido o ignorado durante el remate.
 signal attack_received(result: HitResult, source: Node2D)
+## El remate ha dormido a una pesadilla.
+signal nightmare_slept(target: Node)
 ## Distancia en ticks entre la pulsación de la nota y un ataque por delante:
 ## negativa si pulsó antes del golpe, positiva si pulsó después.
 signal note_timing(ticks: int)
 
 enum AttackPhase { NONE, WINDUP, ACTIVE, RECOVERY }
 enum NotePhase { NONE, PERFECT, GUARD }
-enum HitResult { DEFLECTED, BLOCKED, HIT }
+enum HitResult { DEFLECTED, BLOCKED, HIT, IMMUNE }
 
 const COMBO_LENGTH := 3
 ## Rotación de la horquilla (rad) en cada fase: alzada, golpe abajo, vuelta.
 const FORK_POSES := { AttackPhase.NONE: 0.0, AttackPhase.WINDUP: -0.7, AttackPhase.ACTIVE: 1.9, AttackPhase.RECOVERY: 1.2 }
 ## Horquilla inclinada hacia delante mientras suena la nota.
 const FORK_NOTE_POSE := 0.35
+## Horquilla muy alzada en la anticipación del remate.
+const FORK_FINISHER_WINDUP_POSE := -1.5
 const FORK_COLOR := Color(0.078, 0.086, 0.102, 1)
 const DEFLECT_COLOR := Color(0.95, 0.72, 0.18, 1)
 const BLOCK_COLOR := Color(0.55, 0.55, 0.6, 1)
@@ -91,6 +103,8 @@ var attack_phase := AttackPhase.NONE
 ## Golpe del combo en curso (1-3); 0 si no está golpeando.
 var combo_step := 0
 var note_phase := NotePhase.NONE
+## Pesadilla fijada por el remate en curso; null si no está rematando.
+var finisher_target: Node = null
 
 var _coyote_left := 0.0
 var _buffer_left := 0.0
@@ -112,6 +126,7 @@ var _timing_label: Label
 @onready var _fork: Line2D = $Body/ForkPivot/Fork
 @onready var _hitboxes: Array[Area2D] = [$Body/Hitboxes/Hit1, $Body/Hitboxes/Hit2, $Body/Hitboxes/Hit3]
 @onready var resonance: Resonance = $Resonance
+@onready var _finisher_reach: Area2D = $Body/FinisherReach
 
 
 func _ready() -> void:
@@ -160,8 +175,8 @@ func _update_note() -> void:
 		_note_pending = false
 		return
 	if Input.is_action_just_pressed("note") or _note_pending:
-		if attack_phase == AttackPhase.ACTIVE:
-			_note_pending = true  # el fotograma activo del golpe se respeta
+		if attack_phase == AttackPhase.ACTIVE or is_finishing():
+			_note_pending = true  # el fotograma activo y el remate se respetan
 			return
 		_note_pending = false
 		_cancel_attack()
@@ -183,6 +198,7 @@ func _cancel_attack() -> void:
 		hitbox.monitoring = false
 	attack_phase = AttackPhase.NONE
 	combo_step = 0
+	finisher_target = null
 	_attack_buffer_left = 0.0
 
 
@@ -202,6 +218,9 @@ func _update_stun(delta: float) -> void:
 
 ## Entrada de cualquier ataque de pesadilla. Devuelve si Iris lo desvió, lo bloqueó o lo recibió.
 func receive_attack(source: Node2D) -> HitResult:
+	if is_finishing():
+		attack_received.emit(HitResult.IMMUNE, source)
+		return HitResult.IMMUNE
 	var from_front := (source.global_position.x - global_position.x) * facing >= 0.0
 	var result := HitResult.HIT
 	if from_front and note_phase == NotePhase.PERFECT:
@@ -236,7 +255,12 @@ func _flash_fork(color: Color) -> void:
 
 ## Respuesta visual provisional hasta la Fase 2: pose de la horquilla, destellos y parpadeo.
 func _update_feedback() -> void:
-	_fork_pivot.rotation = FORK_NOTE_POSE if is_noting() else FORK_POSES[attack_phase]
+	if is_noting():
+		_fork_pivot.rotation = FORK_NOTE_POSE
+	elif is_finishing() and attack_phase == AttackPhase.WINDUP:
+		_fork_pivot.rotation = FORK_FINISHER_WINDUP_POSE
+	else:
+		_fork_pivot.rotation = FORK_POSES[attack_phase]
 	if _flash_ticks_left > 0:
 		_flash_ticks_left -= 1
 		if _flash_ticks_left == 0:
@@ -270,13 +294,47 @@ func _update_attack(delta: float) -> void:
 		_phase_ticks_left -= 1
 		if _phase_ticks_left <= 0:
 			_advance_attack_phase()
-	if _attack_buffer_left > 0.0 and _can_start_attack():
+	if _attack_buffer_left <= 0.0:
+		return
+	var target := _find_finisher_target()
+	if target != null:
+		_attack_buffer_left = 0.0
+		_start_finisher(target)
+	elif _can_start_attack():
 		_attack_buffer_left = 0.0
 		_start_attack(combo_step + 1 if attack_phase == AttackPhase.RECOVERY else 1)
 
 
+## Pesadilla Desvelada a su alcance por delante, si puede empezar un remate ahora.
+func _find_finisher_target() -> Node:
+	if is_noting() or is_finishing():
+		return null
+	if attack_phase != AttackPhase.NONE and attack_phase != AttackPhase.RECOVERY:
+		return null
+	var candidates: Array[Node] = []
+	candidates.append_array(_finisher_reach.get_overlapping_areas())
+	candidates.append_array(_finisher_reach.get_overlapping_bodies())
+	for candidate in candidates:
+		# La hurtbox suele ser hija de quien recibe el remate.
+		var receiver: Node = candidate if candidate.has_method("can_be_finished") else candidate.get_parent()
+		if receiver != null and receiver.has_method("can_be_finished") and receiver.can_be_finished():
+			return receiver
+	return null
+
+
+func _start_finisher(target: Node) -> void:
+	_cancel_attack()
+	finisher_target = target
+	target.hold_finisher()
+	_set_attack_phase(AttackPhase.WINDUP, finisher_windup_frames)
+
+
+func is_finishing() -> bool:
+	return finisher_target != null
+
+
 func _can_start_attack() -> bool:
-	if is_noting():
+	if is_noting() or is_finishing():
 		return false
 	return attack_phase == AttackPhase.NONE \
 		or (attack_phase == AttackPhase.RECOVERY and combo_step < COMBO_LENGTH)
@@ -288,6 +346,9 @@ func _start_attack(step: int) -> void:
 
 
 func _advance_attack_phase() -> void:
+	if is_finishing():
+		_advance_finisher_phase()
+		return
 	match attack_phase:
 		AttackPhase.WINDUP:
 			_hit_targets.clear()
@@ -298,6 +359,20 @@ func _advance_attack_phase() -> void:
 			_set_attack_phase(AttackPhase.RECOVERY, attack_recovery_frames)
 		AttackPhase.RECOVERY:
 			combo_step = 0
+			attack_phase = AttackPhase.NONE
+
+
+func _advance_finisher_phase() -> void:
+	match attack_phase:
+		AttackPhase.WINDUP:
+			finisher_target.receive_finisher()
+			_flash_fork(DEFLECT_COLOR)
+			nightmare_slept.emit(finisher_target)
+			_set_attack_phase(AttackPhase.ACTIVE, finisher_active_frames)
+		AttackPhase.ACTIVE:
+			_set_attack_phase(AttackPhase.RECOVERY, finisher_recovery_frames)
+		AttackPhase.RECOVERY:
+			finisher_target = null
 			attack_phase = AttackPhase.NONE
 
 

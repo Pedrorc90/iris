@@ -17,13 +17,19 @@ extends Node2D
 ## Lo que le llena cada golpe del combo de Iris (golpes 1, 2 y 3).
 @export var hit_resonance: PackedFloat32Array = [8.0, 8.0, 16.0]
 
+@export_group("Remate")
+## Segundos que duerme tras el remate antes de despertar con la Resonancia a 0.
+@export var sleep_time := 3.0
+
 const WARNING_COLOR := Color(0.478, 0.271, 0.659, 1)
 const ACTIVE_COLOR := Color(0.85, 0.2, 0.2, 1)
 const UNSETTLED_COLOR := Color(0.95, 0.72, 0.18, 1)
+const SLEEP_COLOR := Color(0.42, 0.5, 0.62, 1)
 const BOX_SIZE := Vector2(80, 140)
 
 var _time := 0.0
 var _hit_this_attack: Array[Node2D] = []
+var _sleep_left := 0.0
 
 @onready var _fill: Polygon2D = $Fill
 @onready var _hitbox: Area2D = $Hitbox
@@ -37,8 +43,17 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_asleep():
+		_sleep_left = maxf(_sleep_left - delta, 0.0)
+		_hitbox.monitoring = false
+		_fill.color = SLEEP_COLOR
+		_set_fill(1.0)
+		if not is_asleep():
+			resonance.visible = true
+			_time = 0.0
+		return
 	if resonance.is_unsettled():
-		# Desvelado: no ataca; aquí entrará el remate (pieza 05).
+		# Desvelado: no ataca; es la ventana del remate.
 		_hitbox.monitoring = false
 		_fill.color = UNSETTLED_COLOR
 		_set_fill(1.0)
@@ -76,8 +91,31 @@ func _on_body_entered(body: Node2D) -> void:
 
 ## Golpe de la horquilla de Iris (step 1-3).
 func receive_hit(step: int) -> void:
+	if is_asleep():
+		return
 	if step >= 1 and step <= hit_resonance.size():
 		resonance.add(hit_resonance[step - 1])
+
+
+func is_asleep() -> bool:
+	return _sleep_left > 0.0
+
+
+func can_be_finished() -> bool:
+	return resonance.is_unsettled() and not is_asleep()
+
+
+## Empieza un remate: la Desvelada se congela hasta que caiga el golpe.
+func hold_finisher() -> void:
+	resonance.hold(true)
+
+
+## Cae el remate: se duerme.
+func receive_finisher() -> void:
+	resonance.reset()
+	resonance.visible = false
+	_hitbox.monitoring = false
+	_sleep_left = sleep_time
 
 
 func _on_settled() -> void:

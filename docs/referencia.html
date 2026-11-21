@@ -26,12 +26,14 @@
     <a href="#golpe"><span class="nav-num">02</span>Golpe de horquilla</a>
     <a href="#nota"><span class="nav-num">03</span>La nota (desvío)</a>
     <a href="#resonancia"><span class="nav-num">04</span>Resonancia</a>
+    <a href="#remate"><span class="nav-num">05</span>Remate</a>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
       <summary class="nav-group">Propuestas</summary>
       <div class="nav-fold-list">
         <a href="propuestas/03_nota.html"><span class="nav-num">03</span>La nota · hecha</a>
         <a href="propuestas/04_resonancia.html"><span class="nav-num">04</span>Resonancia · hecha</a>
+        <a href="propuestas/05_remate.html"><span class="nav-num">05</span>Remate · hecha</a>
       </div>
     </details>
   </nav>
@@ -61,7 +63,7 @@
     <li><span class="pass">HECHO</span><span>02 · Golpe de horquilla</span></li>
     <li><span class="pass">HECHO</span><span>03 · La nota (desvío)</span></li>
     <li><span class="pass">HECHO</span><span>04 · Resonancia de Iris y de la pesadilla</span></li>
-    <li><span class="todo">—</span><span>05 · Remate</span></li>
+    <li><span class="pass">HECHO</span><span>05 · Remate</span></li>
     <li><span class="todo">—</span><span>06 · Pesadilla de prueba</span></li>
     <li><span class="todo">—</span><span>07 · Vida y arroparse</span></li>
     <li><span class="todo">—</span><span>08 · HUD de depuración</span></li>
@@ -91,6 +93,7 @@
       <tr><td class="mono">Body</td><td>Dibujo plano de Iris. Se voltea con <code>scale.x = facing</code>, y con él todo lo que cuelga (horquilla, hitboxes)</td></tr>
       <tr><td class="mono">Body/ForkPivot/Fork</td><td>Horquilla; el pivote está en la mano y gira en cada fase del golpe</td></tr>
       <tr><td class="mono">Body/Hitboxes/Hit1..3</td><td>Una hitbox por golpe del combo</td></tr>
+      <tr><td class="mono">Body/FinisherReach</td><td>Alcance del remate: 160 × 160 px a 90 px por delante, máscara <code>pesadillas</code></td></tr>
       <tr><td class="mono">Resonance</td><td>Resonancia de Iris y su barra provisional, a 200 px sobre los pies</td></tr>
       <tr><td class="mono">TimingLabel (por código)</td><td>Lectura provisional de la nota encima de Iris; la sustituirá el HUD (08)</td></tr>
       <tr><td class="mono">Camera</td><td>Cámara con suavizado 6, a 160 px sobre los pies</td></tr>
@@ -102,7 +105,8 @@
 "$GODOT" --headless --path . --script res://tests/test_movimiento.gd
 "$GODOT" --headless --path . --script res://tests/test_golpe.gd
 "$GODOT" --headless --path . --script res://tests/test_nota.gd
-"$GODOT" --headless --path . --script res://tests/test_resonancia.gd</pre>
+"$GODOT" --headless --path . --script res://tests/test_resonancia.gd
+"$GODOT" --headless --path . --script res://tests/test_remate.gd</pre>
 </section>
 
 <!-- ===================================================================== -->
@@ -322,6 +326,58 @@
 </section>
 
 <!-- ===================================================================== -->
+<section id="remate" class="piece" data-view>
+  <span class="eyebrow">Pieza 05 · <a href="propuestas/05_remate.html">propuesta</a></span>
+  <h2>Remate</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Con el metrónomo Desvelado y a tu alcance por delante, <b>J</b> (o <b>X</b>) lanza el remate en vez del combo, también desde la recuperación de un golpe. La horquilla se alza mucho, cae y el metrónomo <b>se duerme</b>: caja gris azulada, sin barra y sin atacar durante 3 s; luego despierta con la Resonancia a 0. Una vez empieza, el remate cae seguro: la Desvelada se congela, la nota no lo corta y ningún ataque alcanza a Iris hasta que acaba. De espaldas, lejos o sin Desvelar, J sigue siendo el combo.</p>
+
+  <h3>Un remate, a 12 fps</h3>
+  <div class="timeline" role="img" aria-label="Remate: 3 fotogramas de anticipación, 1 activo y 4 de recuperación">
+    <div class="bar">
+      <div class="seg w" style="flex:3">anticipación · 3</div>
+      <div class="seg a" style="flex:1">1</div>
+      <div class="seg r" style="flex:4">recuperación · 4</div>
+    </div>
+    <div class="ticks"><span style="flex:3">pulsar · objetivo fijado</span><span style="flex:1">duerme</span><span style="flex:4">0,67 s · invulnerable</span></div>
+  </div>
+
+  <h3>Valores</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">iris.finisher_windup_frames</td><td class="num">3 (0,25 s)</td><td>Anticipación del remate</td></tr>
+      <tr><td class="mono">iris.finisher_active_frames</td><td class="num">1</td><td>En el primero duerme a la pesadilla</td></tr>
+      <tr><td class="mono">iris.finisher_recovery_frames</td><td class="num">4 (0,33 s)</td><td>Recuperación; la nota no la corta</td></tr>
+      <tr><td class="mono">FinisherReach</td><td class="num">160 × 160 px, a 90 px</td><td>Alcance del remate (en la escena)</td></tr>
+      <tr><td class="mono">metronomo.sleep_time</td><td class="num">3,0 s</td><td>Cuánto duerme antes de despertar</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li>Al pulsar golpe, Iris busca en <code>FinisherReach</code> a alguien (o al padre de su hurtbox) con <code>can_be_finished()</code> verdadero. Si lo hay, empieza el remate; si no, el combo.</li>
+    <li>El remate reutiliza las fases del golpe con su propio número de fotogramas, sin hitbox: el objetivo queda fijado en <code>finisher_target</code>. <code>is_finishing()</code> dice si está rematando.</li>
+    <li>Contrato con quien recibe: <code>can_be_finished()</code>, <code>hold_finisher()</code> al empezar (congela su <code>Resonance</code> con <code>hold(true)</code>) y <code>receive_finisher()</code> en el fotograma activo.</li>
+    <li>Durante el remate, <code>receive_attack</code> devuelve <code>HitResult.IMMUNE</code>. La nota pulsada queda pendiente y suena al acabar, como en el fotograma activo del golpe.</li>
+    <li>Señal <code>nightmare_slept(target)</code>, para arroparse (07) y el HUD (08).</li>
+    <li><code>Resonance.reset()</code> la vuelve a 0 sin emitir <code>settled</code>.</li>
+  </ul>
+
+  <h3>Pruebas · <code>tests/test_remate.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Sin Desvelar, de espaldas o lejos, golpe lanza el combo y no duerme a nadie</span></li>
+    <li><span class="pass">OK</span><span>Desvelado y delante lanza el remate; duerme al acabar la anticipación aunque la Desvelada acabara antes</span></li>
+    <li><span class="pass">OK</span><span>Dura 3 + 1 + 4 fotogramas; la nota no lo corta y suena al acabar; un ataque devuelve <code>IMMUNE</code></span></li>
+    <li><span class="pass">OK</span><span><code>nightmare_slept</code> se emite una vez; dormido no ataca 3 s, no se puede rematar y despierta a 0</span></li>
+    <li><span class="pass">OK</span><span>Desde la recuperación del combo también se remata</span></li>
+  </ul>
+  <p class="note">Jugado por Pedro: correcto.</p>
+</section>
+
+<!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
@@ -343,6 +399,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-11-21</td><td>05 · Remate sobre el metrónomo Desvelado</td><td class="num">—</td></tr>
       <tr><td class="num">2026-11-21</td><td>04 · Resonancia de Iris y del metrónomo</td><td class="num">a23327a</td></tr>
       <tr><td class="num">2026-11-21</td><td>03 · La nota (desvío) y metrónomo provisional</td><td class="num">a4b4cf1</td></tr>
       <tr><td class="num">2026-11-21</td><td>Referencia general y propuestas HTML en <code>docs/</code></td><td class="num">d9678db</td></tr>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta 05 · Remate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Pieza 05 · Fase 1 · <a href="../referencia.html" target="_top">volver a la referencia</a></span>
+  <h1>Remate</h1>
+  <span class="status done">Hecha · A-A-A</span>
+  <p class="lead">Con la pesadilla Desvelada delante, Iris podrá dormirla con un golpe propio, más lento y rotundo que el combo.</p>
+</header>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Con el metrónomo Desvelado (dorado) y a tu alcance por delante, pulsar <b>J</b> (o <b>X</b>) lanza el <b>remate</b> en vez del combo (decisión 1).</li>
+    <li>El remate es un golpe único: horquilla muy alzada, pausa, golpe de arriba abajo y una recuperación larga. Dura unos 0,67 s.</li>
+    <li>Una vez empieza, cae seguro: la Desvelada del metrónomo se congela hasta el golpe y la nota no lo corta.</li>
+    <li>Mientras dura, ningún ataque te alcanza (decisión 2).</li>
+    <li>Al caer el golpe, el metrónomo <b>se duerme</b>: caja gris azulada, sin barra y sin atacar durante 3 s; luego despierta con la Resonancia a 0 (decisión 3).</li>
+    <li>Lejos, de espaldas o con el metrónomo sin Desvelar, J sigue siendo el combo de siempre.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="timeline" role="img" aria-label="Remate: 3 fotogramas de anticipación, 1 activo y 4 de recuperación a 12 fps">
+    <div class="bar">
+      <div class="seg w" style="flex:3">anticipación · 3</div>
+      <div class="seg a" style="flex:1">1</div>
+      <div class="seg r" style="flex:4">recuperación · 4</div>
+    </div>
+    <div class="ticks"><span style="flex:3">pulsar · objetivo fijado</span><span style="flex:1">duerme</span><span style="flex:4">0,67 s en total</span></div>
+  </div>
+  <ul>
+    <li>Nueva área <code>FinisherReach</code> delante de Iris (máscara 4), siempre vigilando. Al pulsar golpe, si dentro hay alguien con <code>can_be_finished()</code> verdadero, empieza el remate en vez del golpe 1 del combo. También vale desde la recuperación del combo.</li>
+    <li>El remate reutiliza las fases del golpe (<code>WINDUP</code>, <code>ACTIVE</code>, <code>RECOVERY</code>) con <code>combo_step = 0</code> y su propio número de fotogramas. No usa hitbox: el objetivo queda fijado al pulsar.</li>
+    <li>Pareja de métodos en quien recibe: <code>can_be_finished()</code> y <code>receive_finisher()</code>. Al empezar, Iris llama a <code>hold_finisher()</code>, que congela su <code>Resonance</code> (nuevo <code>hold(bool)</code>); en el fotograma activo, <code>receive_finisher()</code> lo duerme.</li>
+    <li>Nueva señal <code>nightmare_slept(target)</code> en Iris: la usarán arroparse (07), que gasta lo recogido al dormir pesadillas, y el HUD (08).</li>
+    <li>Metrónomo dormido: estado nuevo con su temporizador; no ataca, su Resonancia queda a 0 y oculta. Al despertar, su ciclo de ataque empieza de cero.</li>
+    <li>Respuesta provisional sin arte: horquilla más alzada en la anticipación (pose propia), destello dorado al caer.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/player/iris.gd</td><td>Remate: elección al pulsar, fases, invulnerabilidad, señal</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris.tscn</td><td>Área <code>Body/FinisherReach</code></td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/combat/resonance.gd</td><td><code>hold(bool)</code>: congela vaciado y Desvelada; <code>reset()</code> a 0</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/dummies/metronomo.gd</td><td><code>can_be_finished</code>, <code>hold_finisher</code>, <code>receive_finisher</code> y estado dormido</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_remate.gd</td><td>Ver «Pruebas»</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Sección 05 al terminar</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Toco <code>iris.tscn</code>: si la tienes abierta en el editor, ciérrala antes. <code>metronomo.tscn</code> no cambia.</p>
+</section>
+
+<section>
+  <h2>Valores nuevos en el Inspector</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor de partida</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">iris.finisher_windup_frames</td><td class="num">3 (0,25 s)</td><td>Anticipación del remate, a 12 fps de animación</td></tr>
+      <tr><td class="mono">iris.finisher_active_frames</td><td class="num">1</td><td>Fotograma en que duerme</td></tr>
+      <tr><td class="mono">iris.finisher_recovery_frames</td><td class="num">4 (0,33 s)</td><td>Recuperación, sin poder cortarla con la nota</td></tr>
+      <tr><td class="mono">FinisherReach</td><td class="num">160 × 160 px, a 90 px por delante</td><td>Alcance del remate (en la escena)</td></tr>
+      <tr><td class="mono">metronomo.sleep_time</td><td class="num">3,0 s</td><td>Cuánto duerme antes de despertar</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Pruebas que añado</h2>
+  <ul class="checks">
+    <li><span class="todo">—</span><span>Con el metrónomo Desvelado delante, golpe lanza el remate; sin Desvelar, de espaldas o lejos, lanza el golpe 1</span></li>
+    <li><span class="todo">—</span><span>El remate dura 3 + 1 + 4 fotogramas y lo duerme en el activo, aunque su Desvelada acabara durante la anticipación</span></li>
+    <li><span class="todo">—</span><span>Durante el remate, la nota no lo corta y un ataque no alcanza a Iris</span></li>
+    <li><span class="todo">—</span><span>Dormido no ataca durante 3 s y despierta con la Resonancia a 0; se emite <code>nightmare_slept</code> una vez</span></li>
+    <li><span class="todo">—</span><span>Desde la recuperación del combo también se puede rematar</span></li>
+    <li><span class="todo">—</span><span>Las 4 pruebas anteriores siguen pasando</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Golpe hace dos cosas según el contexto: si machacas J para el combo justo cuando queda Desvelado, rematas sin querer. Con el metrónomo no importa; se mira con la pesadilla de prueba (06).</li>
+    <li>La invulnerabilidad con varias pesadillas puede hacer el remate demasiado seguro; en la Fase 1 solo hay una.</li>
+  </ul>
+</section>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Con qué botón se remata?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · El mismo golpe (J / X), si hay una pesadilla Desvelada a tu alcance por delante</div>
+    <div class="option"><b>B</b> · Un botón propio (W / arriba, el de interactuar)</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿Iris es invulnerable mientras remata?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Sí, de principio a fin</div>
+    <div class="option"><b>B</b> · No: la pueden alcanzar como en cualquier golpe</div>
+  </div>
+  <div class="decision">
+    <h3>3 · ¿Qué hace el metrónomo dormido?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Duerme 3 s y despierta a 0, para practicar en bucle</div>
+    <div class="option"><b>B</b> · Se queda dormido hasta reiniciar la escena</div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -30,6 +30,8 @@ var value := 0.0
 
 var _drain_wait_left := 0.0
 var _unsettled_left := 0.0
+## Congelada: ni se vacía ni avanza la Desvelada (p. ej. mientras la rematan).
+var _held := false
 
 
 ## Suma a la Resonancia. No hace nada mientras está Desvelada.
@@ -48,7 +50,23 @@ func is_unsettled() -> bool:
 	return _unsettled_left > 0.0
 
 
+## Congela o descongela la Resonancia tal como está.
+func hold(enabled: bool) -> void:
+	_held = enabled
+
+
+## Vuelve a 0 sin emitir settled, y se descongela.
+func reset() -> void:
+	_held = false
+	_unsettled_left = 0.0
+	_drain_wait_left = 0.0
+	_set_value(0.0)
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
+	if _held:
+		return
 	if is_unsettled():
 		_unsettled_left -= delta
 		if _unsettled_left <= 0.0:

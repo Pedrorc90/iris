@@ -24,7 +24,7 @@ Orden de trabajo, una pieza cada vez, jugable y probada antes de pasar a la sigu
 - [x] Golpe de horquilla: combo de 3, de arriba abajo, con hitbox por golpe
 - [x] La nota (desvío): ventana perfecta de 6 fotogramas; fuera de ella, bloqueo
 - [x] Resonancia (postura) de Iris y de la pesadilla; llena = Desvelada
-- [ ] Remate: dormir a la pesadilla Desvelada
+- [x] Remate: dormir a la pesadilla Desvelada
 - [ ] Pesadilla de prueba: un ataque telegrafiado y otro rápido, para practicar el desvío
 - [ ] Vida de Iris (5 golpes) y arroparse (quieta 1 s, recupera 1 golpe)
 - [ ] HUD de depuración provisional: vida, Resonancias y fotogramas de la ventana de desvío
