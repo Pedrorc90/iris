@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cdlmw4woqcb5r"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/iris.tscn" id="1_iris"]
-[ext_resource type="PackedScene" path="res://scenes/dummies/metronomo.tscn" id="2_metronomo"]
+[ext_resource type="PackedScene" path="res://scenes/nightmares/pesadilla_prueba.tscn" id="2_pesadilla"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Floor"]
 size = Vector2(3600, 200)
@@ -107,7 +107,7 @@ color = Color(0.078, 0.086, 0.102, 1)
 polygon = PackedVector2Array(-200, -40, 200, -40, 200, 40, -200, 40)
 
 [node name="Iris" parent="." unique_id=1859241416 instance=ExtResource("1_iris")]
-position = Vector2(300, 990)
+position = Vector2(1135, 990)
 
-[node name="Metronomo" parent="." unique_id=1844307509 instance=ExtResource("2_metronomo")]
-position = Vector2(750, 1000)
+[node name="PesadillaPrueba" parent="." instance=ExtResource("2_pesadilla")]
+position = Vector2(2000, 1000)

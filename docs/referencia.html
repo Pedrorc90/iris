@@ -27,6 +27,7 @@
     <a href="#nota"><span class="nav-num">03</span>La nota (desvío)</a>
     <a href="#resonancia"><span class="nav-num">04</span>Resonancia</a>
     <a href="#remate"><span class="nav-num">05</span>Remate</a>
+    <a href="#pesadilla"><span class="nav-num">06</span>Pesadilla de prueba</a>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
       <summary class="nav-group">Propuestas</summary>
@@ -34,6 +35,7 @@
         <a href="propuestas/03_nota.html"><span class="nav-num">03</span>La nota · hecha</a>
         <a href="propuestas/04_resonancia.html"><span class="nav-num">04</span>Resonancia · hecha</a>
         <a href="propuestas/05_remate.html"><span class="nav-num">05</span>Remate · hecha</a>
+        <a href="propuestas/06_pesadilla.html"><span class="nav-num">06</span>Pesadilla · hecha</a>
       </div>
     </details>
   </nav>
@@ -64,7 +66,7 @@
     <li><span class="pass">HECHO</span><span>03 · La nota (desvío)</span></li>
     <li><span class="pass">HECHO</span><span>04 · Resonancia de Iris y de la pesadilla</span></li>
     <li><span class="pass">HECHO</span><span>05 · Remate</span></li>
-    <li><span class="todo">—</span><span>06 · Pesadilla de prueba</span></li>
+    <li><span class="pass">HECHO</span><span>06 · Pesadilla de prueba</span></li>
     <li><span class="todo">—</span><span>07 · Vida y arroparse</span></li>
     <li><span class="todo">—</span><span>08 · HUD de depuración</span></li>
     <li><span class="todo">—</span><span>09 · Sesión de ajuste</span></li>
@@ -81,7 +83,7 @@
       <tr><td>Resolución base</td><td class="num">1920 × 1080</td></tr>
       <tr><td>Capas de física</td><td>1 <code>mundo</code> · 2 <code>iris</code> · 3 <code>pesadillas</code> (máscara 4)</td></tr>
       <tr><td>Acciones de entrada</td><td><code>move_left</code> <code>move_right</code> <code>jump</code> <code>attack</code> <code>note</code> <code>element</code> <code>switch_note</code> <code>wrap</code> <code>interact</code></td></tr>
-      <tr><td>Escena de prueba</td><td><code>scenes/levels/bosque_prueba.tscn</code>: suelo, dos paredes, tres repisas, un escalón y el metrónomo</td></tr>
+      <tr><td>Escena de prueba</td><td><code>scenes/levels/bosque_prueba.tscn</code>: suelo, dos paredes, tres repisas, un escalón y la pesadilla de prueba. Iris empieza en x 1135, entre las repisas 1 y 2; la pesadilla, en x 2000</td></tr>
       <tr><td>Iris</td><td><code>scenes/player/iris.tscn</code> + <code>scripts/player/iris.gd</code> (clase <code>Iris</code>, CharacterBody2D)</td></tr>
     </tbody>
   </table></div>
@@ -106,7 +108,8 @@
 "$GODOT" --headless --path . --script res://tests/test_golpe.gd
 "$GODOT" --headless --path . --script res://tests/test_nota.gd
 "$GODOT" --headless --path . --script res://tests/test_resonancia.gd
-"$GODOT" --headless --path . --script res://tests/test_remate.gd</pre>
+"$GODOT" --headless --path . --script res://tests/test_remate.gd
+"$GODOT" --headless --path . --script res://tests/test_pesadilla.gd</pre>
 </section>
 
 <!-- ===================================================================== -->
@@ -265,7 +268,7 @@
     <li><code>is_noting()</code> para que otras piezas sepan si la nota está sonando.</li>
   </ul>
 
-  <h3>Metrónomo (provisional)</h3>
+  <h3>Metrónomo (provisional, borrado en la 06)</h3>
   <p><code>scenes/dummies/metronomo.tscn</code>, a la derecha del inicio. Cada 1,5 s su caja se llena de morado durante 0,5 s y, al llenarse, ataca hacia la izquierda durante 0,1 s, de 40 a 180 px por delante de la caja. Llama a <code>receive_attack</code> una vez por ataque. Se borra con la pesadilla de prueba (06).</p>
   <p class="note"><b>Lección:</b> el golpe tiene que caer en un momento que se pueda anticipar. En la primera versión llegaba en el mismo tick en que la caja se ponía roja y la ventana no servía, fuera del tamaño que fuera: se pulsa al ver el rojo y el golpe ya ha llegado.</p>
 
@@ -289,6 +292,7 @@
   <span class="status done">Hecha</span>
 
   <h3>Cómo se siente</h3>
+  <p class="note">Desde la 06 se prueba con la pesadilla: mismos valores de Resonancia que el metrónomo, salvo el desvío (25 el zarpazo y 40 el picotazo). La pesadilla recibe los golpes con su propio cuerpo, sin <code>Hurtbox</code>.</p>
   <p>Una barra fina encima de Iris y del metrónomo muestra su Resonancia. Cada <b>desvío</b> llena mucho la del metrónomo y con 3 queda <b>Desvelado</b>: deja de atacar 2 s y su caja y su barra se ponen doradas; luego vuelve a 0. Cada golpe de horquilla le suma un poco (el tercero del combo, el doble). Cada <b>bloqueo</b> llena la de Iris: al 4.º seguido queda Desvelada y aturdida 1 s, sin moverse, ni golpear, ni hacer sonar la nota, y cualquier ataque la alcanza. Si dejan de recibir, las barras se vacían solas tras una pausa.</p>
 
   <h3>Valores</h3>
@@ -332,6 +336,7 @@
   <span class="status done">Hecha</span>
 
   <h3>Cómo se siente</h3>
+  <p class="note">Desde la 06 se remata a la pesadilla, con el mismo contrato y el mismo <code>sleep_time</code>.</p>
   <p>Con el metrónomo Desvelado y a tu alcance por delante, <b>J</b> (o <b>X</b>) lanza el remate en vez del combo, también desde la recuperación de un golpe. La horquilla se alza mucho, cae y el metrónomo <b>se duerme</b>: caja gris azulada, sin barra y sin atacar durante 3 s; luego despierta con la Resonancia a 0. Una vez empieza, el remate cae seguro: la Desvelada se congela, la nota no lo corta y ningún ataque alcanza a Iris hasta que acaba. De espaldas, lejos o sin Desvelar, J sigue siendo el combo.</p>
 
   <h3>Un remate, a 12 fps</h3>
@@ -378,6 +383,63 @@
 </section>
 
 <!-- ===================================================================== -->
+<section id="pesadilla" class="piece" data-view>
+  <span class="eyebrow">Pieza 06 · <a href="propuestas/06_pesadilla.html">propuesta</a></span>
+  <h2>Pesadilla de prueba</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Un bloque de tinta con un ojo, algo más alto que Iris, camina hacia ella y se para a 200 px. Se gira, elige un ataque al azar y su cuerpo se llena de abajo arriba; el golpe cae <b>justo al llenarse</b>. El <b>zarpazo</b> se llena en morado en 0,6 s y llega lejos; el <b>picotazo</b> se llena en naranja en 0,25 s y llega corto. Tras cada ataque descansa 0,8 s sin girarse: si saltas por encima, te queda de espaldas. Desviar el picotazo llena su Resonancia más que desviar el zarpazo. Desvelada se queda quieta y en dorado; rematada, duerme 3 s en gris azulado y despierta a 0. Tus golpes no interrumpen su ataque.</p>
+
+  <h3>Ataques</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ataque</th><th>Aviso</th><th>Golpe</th><th>Alcance</th><th>Desvío llena</th><th>Probabilidad</th></tr></thead>
+    <tbody>
+      <tr><td>Zarpazo</td><td class="num">0,6 s · morado</td><td class="num">0,1 s</td><td class="num">40–220 px</td><td class="num">25</td><td class="num">60 %</td></tr>
+      <tr><td>Picotazo</td><td class="num">0,25 s · naranja</td><td class="num">0,08 s</td><td class="num">40–150 px</td><td class="num">40</td><td class="num">40 %</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Valores · <code>PesadillaPrueba</code></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">walk_speed</td><td class="num">140 px/s</td><td>Velocidad al acercarse</td></tr>
+      <tr><td class="mono">attack_distance</td><td class="num">200 px</td><td>Distancia a Iris a la que se para y ataca</td></tr>
+      <tr><td class="mono">rest_time</td><td class="num">0,8 s</td><td>Descanso entre ataques, sin girarse</td></tr>
+      <tr><td class="mono">claw_windup · claw_active</td><td class="num">0,6 s · 0,1 s</td><td>Zarpazo</td></tr>
+      <tr><td class="mono">peck_windup · peck_active</td><td class="num">0,25 s · 0,08 s</td><td>Picotazo</td></tr>
+      <tr><td class="mono">claw_weight</td><td class="num">0,6</td><td>Probabilidad de zarpazo</td></tr>
+      <tr><td class="mono">claw_deflect_resonance · peck_deflect_resonance</td><td class="num">25 · 40</td><td>Lo que le llena cada desvío</td></tr>
+      <tr><td class="mono">hit_resonance</td><td class="num">8 · 8 · 16</td><td>Lo que le llena cada golpe del combo</td></tr>
+      <tr><td class="mono">sleep_time</td><td class="num">3,0 s</td><td>Cuánto duerme tras el remate</td></tr>
+      <tr><td class="mono">Resonance</td><td class="num">1,5 s · 25 /s · 2,0 s</td><td>Pausa, vaciado y Desvelada</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li><code>scenes/nightmares/pesadilla_prueba.tscn</code>, clase <code>PesadillaPrueba</code>: <code>CharacterBody2D</code> en la capa 3 que choca con <code>mundo</code>. Iris y ella se atraviesan.</li>
+    <li>Estados: <code>CHASE</code>, <code>WINDUP</code>, <code>ACTIVE</code>, <code>REST</code>, <code>UNSETTLED</code> y <code>ASLEEP</code>, contados en segundos de física. Solo se gira en <code>CHASE</code>.</li>
+    <li>Una hitbox por ataque bajo <code>Body</code> (que se voltea con <code>facing</code>), máscara 2; llama a <code>receive_attack</code> una vez por ataque.</li>
+    <li>El cuerpo hace de hurtbox: los golpes de Iris (<code>receive_hit</code>) y el remate lo encuentran directamente. Mismo contrato de remate que el metrónomo.</li>
+    <li>Encuentra a Iris por el grupo <code>player</code>. <code>start_attack</code> y <code>pick_attack</code> son públicos para las pruebas; el azar va en <code>rng</code>.</li>
+  </ul>
+
+  <h3>Pruebas · <code>tests/test_pesadilla.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Se acerca, se para a 200 px mirando a Iris y su ataque llama a <code>receive_attack</code> una vez</span></li>
+    <li><span class="pass">OK</span><span>El zarpazo golpea a los 36 ticks y el picotazo a los 15–16</span></li>
+    <li><span class="pass">OK</span><span>No se gira durante el descanso; al acabarlo, sí</span></li>
+    <li><span class="pass">OK</span><span>Desvelada y dormida no atacan; despierta con la Resonancia a 0</span></li>
+    <li><span class="pass">OK</span><span>Con semilla fija elige zarpazo un 57 % de 200 tiradas (60 % ± 10)</span></li>
+  </ul>
+  <p class="note">Las pruebas de la nota, la Resonancia y el remate pasaron del metrónomo a la pesadilla. En <code>test_resonancia</code> se desvían 2 picotazos y 1 zarpazo (40 + 40 + 25).</p>
+  <p class="note"><b>Trampa del nivel:</b> la repisa 1 deja 120 px de hueco sobre el suelo y la pesadilla mide 190: no pasa por debajo. Por eso Iris empieza a su derecha.</p>
+  <p class="note">Jugado por Pedro: correcto.</p>
+</section>
+
+<!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
@@ -399,6 +461,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-11-21</td><td>06 · Pesadilla de prueba; se borra el metrónomo</td><td class="num">—</td></tr>
       <tr><td class="num">2026-11-21</td><td>05 · Remate sobre el metrónomo Desvelado</td><td class="num">f6d0050</td></tr>
       <tr><td class="num">2026-11-21</td><td>04 · Resonancia de Iris y del metrónomo</td><td class="num">a23327a</td></tr>
       <tr><td class="num">2026-11-21</td><td>03 · La nota (desvío) y metrónomo provisional</td><td class="num">a4b4cf1</td></tr>

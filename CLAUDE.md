@@ -25,7 +25,7 @@ Orden de trabajo, una pieza cada vez, jugable y probada antes de pasar a la sigu
 - [x] La nota (desvío): ventana perfecta de 6 fotogramas; fuera de ella, bloqueo
 - [x] Resonancia (postura) de Iris y de la pesadilla; llena = Desvelada
 - [x] Remate: dormir a la pesadilla Desvelada
-- [ ] Pesadilla de prueba: un ataque telegrafiado y otro rápido, para practicar el desvío
+- [x] Pesadilla de prueba: un ataque telegrafiado y otro rápido, para practicar el desvío
 - [ ] Vida de Iris (5 golpes) y arroparse (quieta 1 s, recupera 1 golpe)
 - [ ] HUD de depuración provisional: vida, Resonancias y fotogramas de la ventana de desvío
 - [ ] Sesión de ajuste con Pedro

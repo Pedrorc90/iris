@@ -40,7 +40,7 @@ func _run() -> void:
 	var scene: Node = load("res://scenes/levels/bosque_prueba.tscn").instantiate()
 	root.add_child(scene)
 	var iris: Iris = scene.get_node("Iris")
-	scene.get_node("Metronomo").process_mode = Node.PROCESS_MODE_DISABLED
+	scene.get_node("PesadillaPrueba").process_mode = Node.PROCESS_MODE_DISABLED
 	await _frames(30)
 	var front := _source(scene, Vector2(100, -80), iris)
 	var back := _source(scene, Vector2(-100, -80), iris)
@@ -113,14 +113,14 @@ func _run() -> void:
 	Input.action_release("note")
 	await _frames(30)
 
-	# El metrónomo ataca a Iris si está delante de él.
-	var metronomo: Metronomo = scene.get_node("Metronomo")
+	# La pesadilla ataca a Iris si está delante de ella.
+	var pesadilla: PesadillaPrueba = scene.get_node("PesadillaPrueba")
 	var results: Array[int] = []
 	iris.attack_received.connect(func(result: Iris.HitResult, _source: Node2D) -> void: results.append(result))
-	iris.global_position = metronomo.global_position + Vector2(-110, -10)
-	metronomo.process_mode = Node.PROCESS_MODE_INHERIT
-	await _frames(100)
-	_check(results.size() == 1 and results[0] == Iris.HitResult.HIT, "el metrónomo alcanza una vez por ataque (%s)" % [results])
+	iris.global_position = pesadilla.global_position + Vector2(-110, -10)
+	pesadilla.process_mode = Node.PROCESS_MODE_INHERIT
+	await _frames(75)
+	_check(results.size() == 1 and results[0] == Iris.HitResult.HIT, "la pesadilla alcanza una vez por ataque (%s)" % [results])
 
 	print("Fallos: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
