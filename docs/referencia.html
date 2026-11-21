@@ -22,8 +22,9 @@
     <span class="nav-group">Piezas</span>
     <a href="#movimiento"><span class="nav-num">01</span>Correr y saltar</a>
     <a href="#golpe"><span class="nav-num">02</span>Golpe de horquilla</a>
+    <a href="#nota"><span class="nav-num">03</span>La nota (desvío)</a>
     <span class="nav-group">Propuestas</span>
-    <span class="nav-empty">Aún no hay ninguna</span>
+    <a href="propuestas/03_nota.html"><span class="nav-num">03</span>La nota · hecha</a>
   </nav>
 </aside>
 <main>
@@ -36,7 +37,7 @@
   <ul class="checks">
     <li><span class="pass">HECHO</span><span>01 · Correr y saltar</span></li>
     <li><span class="pass">HECHO</span><span>02 · Golpe de horquilla</span></li>
-    <li><span class="todo">—</span><span>03 · La nota (desvío)</span></li>
+    <li><span class="pass">HECHO</span><span>03 · La nota (desvío)</span></li>
     <li><span class="todo">—</span><span>04 · Resonancia de Iris y de la pesadilla</span></li>
     <li><span class="todo">—</span><span>05 · Remate</span></li>
     <li><span class="todo">—</span><span>06 · Pesadilla de prueba</span></li>
@@ -56,7 +57,7 @@
       <tr><td>Resolución base</td><td class="num">1920 × 1080</td></tr>
       <tr><td>Capas de física</td><td>1 <code>mundo</code> · 2 <code>iris</code> · 3 <code>pesadillas</code> (máscara 4)</td></tr>
       <tr><td>Acciones de entrada</td><td><code>move_left</code> <code>move_right</code> <code>jump</code> <code>attack</code> <code>note</code> <code>element</code> <code>switch_note</code> <code>wrap</code> <code>interact</code></td></tr>
-      <tr><td>Escena de prueba</td><td><code>scenes/levels/bosque_prueba.tscn</code>: suelo, dos paredes, tres repisas y un escalón</td></tr>
+      <tr><td>Escena de prueba</td><td><code>scenes/levels/bosque_prueba.tscn</code>: suelo, dos paredes, tres repisas, un escalón y el metrónomo</td></tr>
       <tr><td>Iris</td><td><code>scenes/player/iris.tscn</code> + <code>scripts/player/iris.gd</code> (clase <code>Iris</code>, CharacterBody2D)</td></tr>
     </tbody>
   </table></div>
@@ -68,6 +69,7 @@
       <tr><td class="mono">Body</td><td>Dibujo plano de Iris. Se voltea con <code>scale.x = facing</code>, y con él todo lo que cuelga (horquilla, hitboxes)</td></tr>
       <tr><td class="mono">Body/ForkPivot/Fork</td><td>Horquilla; el pivote está en la mano y gira en cada fase del golpe</td></tr>
       <tr><td class="mono">Body/Hitboxes/Hit1..3</td><td>Una hitbox por golpe del combo</td></tr>
+      <tr><td class="mono">TimingLabel (por código)</td><td>Lectura provisional de la nota encima de Iris; la sustituirá el HUD (08)</td></tr>
       <tr><td class="mono">Camera</td><td>Cámara con suavizado 6, a 160 px sobre los pies</td></tr>
     </tbody>
   </table></div>
@@ -75,7 +77,8 @@
   <p>Cada pieza tiene su prueba en <code>tests/</code>: carga la escena de prueba, simula entradas con <code>Input.action_press</code> y sale con 0 si todo pasa.</p>
   <pre class="mono" style="overflow-x:auto;margin:0">"$GODOT" --headless --path . --import
 "$GODOT" --headless --path . --script res://tests/test_movimiento.gd
-"$GODOT" --headless --path . --script res://tests/test_golpe.gd</pre>
+"$GODOT" --headless --path . --script res://tests/test_golpe.gd
+"$GODOT" --headless --path . --script res://tests/test_nota.gd</pre>
 </section>
 
 <!-- ===================================================================== -->
@@ -115,7 +118,7 @@
       <tr><td class="mono">gravity_down()</td><td class="mono">2·h / t_caída²</td><td class="num">4667 px/s²</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Orden en cada tick: temporizadores → golpe → movimiento horizontal → salto → gravedad → <code>move_and_slide()</code>.</p>
+  <p class="note">Orden en cada tick: temporizadores → nota → golpe → respuesta visual → movimiento horizontal → salto → gravedad → <code>move_and_slide()</code>.</p>
 
   <h3>Pruebas · <code>tests/test_movimiento.gd</code></h3>
   <ul class="checks">
@@ -197,12 +200,68 @@
 </section>
 
 <!-- ===================================================================== -->
+<section id="nota" class="piece" data-view>
+  <span class="eyebrow">Pieza 03 · <a href="propuestas/03_nota.html">propuesta</a></span>
+  <h2>La nota (desvío)</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Con <b>K</b> (o <b>LB</b>), Iris hace sonar la nota. Un ataque que llega por delante en los primeros 100 ms queda <b>desviado</b>: no hace nada y la horquilla destella en dorado. Si sigues manteniendo la nota, Iris <b>bloquea</b>: el ataque no la daña, la horquilla destella en gris y la empuja hacia atrás unos 32 px. Con la nota mantenida camina despacio y no se gira. Por la espalda, o con la nota suelta, el ataque <b>alcanza</b> y Iris parpadea; todavía no quita vida (pieza 07).</p>
+  <p>La nota corta la anticipación y la recuperación del golpe. Si la pulsas en el fotograma activo, suena justo al acabar este. Mientras suena no se puede empezar un golpe.</p>
+
+  <h3>Desde la pulsación</h3>
+  <div class="timeline" role="img" aria-label="6 ticks de desvío perfecto desde la pulsación, luego bloqueo mientras se mantenga">
+    <div class="bar">
+      <div class="seg a" style="flex:6">desvío · 6</div>
+      <div class="seg w" style="flex:24">bloqueo, mientras mantengas</div>
+    </div>
+    <div class="ticks"><span style="flex:6">pulsar</span><span style="flex:24">6 ticks · 100 ms</span><span>soltar</span></div>
+  </div>
+
+  <h3>Valores · grupo «Nota»</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">note_perfect_ticks</td><td class="num">6 (100 ms)</td><td>Ventana de desvío perfecto desde la pulsación, en ticks de física</td></tr>
+      <tr><td class="mono">guard_move_factor</td><td class="num">0,35</td><td>Velocidad que conserva con la nota mantenida (147 px/s)</td></tr>
+      <tr><td class="mono">block_push_speed</td><td class="num">480 px/s</td><td>Empujón al bloquear (era 240; se notaba poco jugando)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li>Estado <code>note_phase</code>: <code>NONE</code>, <code>PERFECT</code> y <code>GUARD</code>. Se resuelve antes del golpe en el tick para poder cortarlo.</li>
+    <li><code>receive_attack(source) -&gt; HitResult</code> (<code>DEFLECTED</code>, <code>BLOCKED</code>, <code>HIT</code>): la puerta de entrada de cualquier ataque. «Por delante» = el atacante está del lado al que mira Iris.</li>
+    <li>Señal <code>attack_received(result, source)</code>, para la Resonancia (04) y la vida (07).</li>
+    <li>Señal <code>note_timing(ticks)</code>: negativa si se pulsó antes del golpe, positiva si después (hasta 30 ticks). La pinta la lectura provisional y la usará el HUD (08).</li>
+    <li><code>is_noting()</code> para que otras piezas sepan si la nota está sonando.</li>
+  </ul>
+
+  <h3>Metrónomo (provisional)</h3>
+  <p><code>scenes/dummies/metronomo.tscn</code>, a la derecha del inicio. Cada 1,5 s su caja se llena de morado durante 0,5 s y, al llenarse, ataca hacia la izquierda durante 0,1 s, de 40 a 180 px por delante de la caja. Llama a <code>receive_attack</code> una vez por ataque. Se borra con la pesadilla de prueba (06).</p>
+  <p class="note"><b>Lección:</b> el golpe tiene que caer en un momento que se pueda anticipar. En la primera versión llegaba en el mismo tick en que la caja se ponía roja y la ventana no servía, fuera del tamaño que fuera: se pulsa al ver el rojo y el golpe ya ha llegado.</p>
+
+  <h3>Pruebas · <code>tests/test_nota.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Con la nota suelta alcanza; en los ticks 0–5 desvía sin empujar; en el 6 bloquea y empuja</span></li>
+    <li><span class="pass">OK</span><span>Por la espalda alcanza siempre, también en la ventana perfecta</span></li>
+    <li><span class="pass">OK</span><span>Con la nota mantenida va a 147 px/s y no se gira</span></li>
+    <li><span class="pass">OK</span><span>Corta la anticipación y la recuperación; respeta el activo y suena al acabar</span></li>
+    <li><span class="pass">OK</span><span>La lectura marca «tarde» tras un golpe y 0 ticks al desviar en el tick de la pulsación</span></li>
+    <li><span class="pass">OK</span><span>El metrónomo alcanza una vez por ataque</span></li>
+  </ul>
+  <p class="note"><b>Trampa de las pruebas:</b> una pulsación simulada con <code>Input.action_press</code> llega a Iris en el tick siguiente; antes de comprobar su efecto hay que esperar 2 ticks.</p>
+  <p class="note">Jugado por Pedro: con la caja que se llena, los 6 ticks funcionan.</p>
+</section>
+
+<!-- ===================================================================== -->
 <section id="historial" data-view>
   <h2>Historial</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
-      <tr><td class="num">2026-11-21</td><td>Referencia general y propuestas HTML en <code>docs/</code></td><td class="num">—</td></tr>
+      <tr><td class="num">2026-11-21</td><td>03 · La nota (desvío) y metrónomo provisional</td><td class="num">—</td></tr>
+      <tr><td class="num">2026-11-21</td><td>Referencia general y propuestas HTML en <code>docs/</code></td><td class="num">d9678db</td></tr>
       <tr><td class="num">2026-11-21</td><td>02 · Golpe de horquilla, con anticipación a 1 fotograma</td><td class="num">8ef1d81</td></tr>
       <tr><td class="num">2026-11-21</td><td>01 · Correr y saltar (proyecto base)</td><td class="num">8ef1d81</td></tr>
     </tbody>

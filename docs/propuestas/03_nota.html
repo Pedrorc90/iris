@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta 03 · La nota</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Pieza 03 · Fase 1 · <a href="../referencia.html">volver a la referencia</a></span>
+  <h1>La nota (desvío)</h1>
+  <span class="status done">Hecha · A-A-A</span>
+  <p class="lead">Iris podrá desviar un ataque pulsando la nota justo a tiempo, o bloquearlo manteniéndola si llega tarde.</p>
+</header>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Pulsas <b>K</b> (o <b>LB</b>) y durante 100 ms cualquier ataque que llegue por delante queda <b>desviado</b>: no te hace nada y la horquilla destella.</li>
+    <li>Si sigues manteniendo la nota después de esos 100 ms, Iris <b>bloquea</b>: el ataque no te daña, pero te empuja un poco hacia atrás y la horquilla destella en gris.</li>
+    <li>Mientras mantienes la nota, Iris camina despacio y no se gira.</li>
+    <li>Un ataque por la espalda, o con la nota suelta, te <b>alcanza</b>. Todavía no quita vida (pieza 07): por ahora solo se ve un parpadeo de Iris.</li>
+    <li>Puedes pulsar la nota en mitad de un golpe para cortarlo y desviar (ver decisión 2).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="timeline" role="img" aria-label="Al pulsar la nota: 6 ticks de desvío perfecto, luego bloqueo mientras se mantenga">
+    <div class="bar">
+      <div class="seg a" style="flex:6">desvío · 6 ticks</div>
+      <div class="seg w" style="flex:24">bloqueo, mientras mantengas</div>
+    </div>
+    <div class="ticks"><span style="flex:6">pulsar</span><span style="flex:24">6 ticks · 100 ms</span><span>soltar</span></div>
+  </div>
+  <ul>
+    <li>Nuevo estado <code>note_phase</code>: <code>NONE</code>, <code>PERFECT</code> (6 ticks desde la pulsación) y <code>GUARD</code> (mientras se mantenga). Se cuenta en ticks de física, no en fotogramas de animación, porque el diseño fija 6 fotogramas a 60 fps.</li>
+    <li>Nueva función <code>receive_attack(source: Node2D) -&gt; HitResult</code>, con resultado <code>DEFLECTED</code>, <code>BLOCKED</code> o <code>HIT</code>. Es la puerta por la que entrará cualquier ataque de pesadilla.</li>
+    <li>«Por delante» = el atacante está en el lado al que mira Iris (<code>facing</code>).</li>
+    <li>Nueva señal <code>attack_received(result, source)</code>. La usarán la Resonancia (04), la vida (07) y el HUD (08).</li>
+    <li>Orden en el tick: temporizadores → <b>nota</b> → golpe → movimiento → salto → gravedad. La nota va antes del golpe para poder cortarlo en el mismo tick.</li>
+    <li>Respuesta visual provisional, sin arte: horquilla en vertical mientras la nota está activa; destello blanco al desviar, gris al bloquear y parpadeo rojo de Iris al ser alcanzada.</li>
+    <li>Si eliges el dummy (decisión 1): caja en <code>bosque_prueba</code> que cada 1,5 s se ilumina 0,5 s (aviso) y lanza un ataque de 0,1 s. Detecta a Iris por la capa 2 y llama a <code>receive_attack</code>. Se borra cuando llegue la pesadilla de prueba (06).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/player/iris.gd</td><td>Estado de la nota, <code>receive_attack</code>, señal, corte del golpe, freno en guardia</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_nota.gd</td><td>Ventana perfecta, bloqueo, espalda, corte del golpe</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scenes/dummies/metronomo.tscn + scripts/dummies/metronomo.gd</td><td>Solo con la decisión 1A: el dummy que ataca a ritmo fijo</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/levels/bosque_prueba.tscn</td><td>Solo con 1A: coloca el dummy a la derecha del inicio</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Sección 03 al terminar</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><code>iris.tscn</code> no cambia: la horquilla y el cuerpo que destellan ya existen.</p>
+</section>
+
+<section>
+  <h2>Valores nuevos en el Inspector · grupo «Nota»</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor de partida</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">note_perfect_ticks</td><td class="num">6 (100 ms)</td><td>Ventana de desvío perfecto desde la pulsación</td></tr>
+      <tr><td class="mono">guard_move_factor</td><td class="num">0,35</td><td>Velocidad que conserva con la nota mantenida</td></tr>
+      <tr><td class="mono">block_push_speed</td><td class="num">480 px/s</td><td>Empujón hacia atrás al bloquear</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Con el dummy, tres más en su propio Inspector: intervalo 1,5 s, aviso 0,5 s y ataque 0,1 s.</p>
+</section>
+
+<section>
+  <h2>Pruebas que añado</h2>
+  <ul class="checks">
+    <li><span class="todo">—</span><span>Un ataque en los ticks 1–6 tras pulsar queda desviado; en el 7, con la nota mantenida, queda bloqueado</span></li>
+    <li><span class="todo">—</span><span>Con la nota suelta, el ataque alcanza</span></li>
+    <li><span class="todo">—</span><span>Por la espalda alcanza siempre, incluso en la ventana perfecta</span></li>
+    <li><span class="todo">—</span><span>El bloqueo empuja hacia atrás; el desvío no</span></li>
+    <li><span class="todo">—</span><span>Pulsar la nota durante un golpe lo corta según la decisión 2</span></li>
+    <li><span class="todo">—</span><span>Con la nota mantenida, Iris va a 147 px/s y no se gira</span></li>
+    <li><span class="todo">—</span><span><code>test_movimiento</code> y <code>test_golpe</code> siguen pasando</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>100 ms es muy poco para juzgarlo sin ver la ventana; hasta el HUD (08) solo hay destellos. Si se hace difícil de leer, adelanto un contador de ventana provisional.</li>
+    <li>Sin anti-spam, machacar la nota da desvíos casi gratis. Se ve jugando en la sesión de ajuste (09).</li>
+  </ul>
+</section>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Cómo lo pruebas jugando?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Dummy «metrónomo» provisional que ataca a ritmo fijo; se borra en la pieza 06</div>
+    <div class="option"><b>B</b> · Solo pruebas automáticas; el desvío se siente cuando llegue la pesadilla de prueba (06)</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿La nota corta el golpe?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Corta la anticipación y la recuperación; el fotograma activo se respeta</div>
+    <div class="option"><b>B</b> · Corta el golpe en cualquier fase</div>
+    <div class="option"><b>C</b> · No corta: hay que esperar a que acabe el golpe</div>
+  </div>
+  <div class="decision">
+    <h3>3 · El diseño en una página aún dice «2 fotogramas de anticipación»</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Lo actualizo a 1, como quedó tras probarlo</div>
+    <div class="option"><b>B</b> · Lo dejo; se revisa todo junto en la sesión de ajuste</div>
+  </div>
+</section>
+
+<section>
+  <h2>Cambios tras aprobar</h2>
+  <ul>
+    <li>El destello del desvío es dorado, no blanco: sobre el papel claro el blanco no se distinguía.</li>
+    <li>Mientras la nota está activa no se puede empezar un golpe; la propuesta no lo decía.</li>
+    <li>Empujón del bloqueo de 240 a 480 px/s tras probarlo: se notaba poco.</li>
+    <li>El aviso del metrónomo ahora llena la caja de abajo arriba y el golpe cae al llenarse: antes el golpe llegaba en el mismo tick en que se ponía rojo y no había forma de anticiparlo.</li>
+    <li>Lectura provisional encima de Iris (DESVÍO / PRONTO / TARDE con los ticks) y señal <code>note_timing</code>, que usará el HUD (08).</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

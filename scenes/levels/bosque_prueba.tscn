@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cdlmw4woqcb5r"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/iris.tscn" id="1_iris"]
+[ext_resource type="PackedScene" path="res://scenes/dummies/metronomo.tscn" id="2_metronomo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Floor"]
 size = Vector2(3600, 200)
@@ -107,3 +108,6 @@ polygon = PackedVector2Array(-200, -40, 200, -40, 200, 40, -200, 40)
 
 [node name="Iris" parent="." unique_id=1859241416 instance=ExtResource("1_iris")]
 position = Vector2(300, 990)
+
+[node name="Metronomo" parent="." unique_id=1844307509 instance=ExtResource("2_metronomo")]
+position = Vector2(750, 1000)

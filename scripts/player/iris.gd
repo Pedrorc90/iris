@@ -45,29 +45,67 @@ extends CharacterBody2D
 ## Fracción de la velocidad de carrera que conserva al golpear en el suelo.
 @export_range(0.0, 1.0) var attack_move_factor := 0.2
 
+@export_group("Nota")
+## Ticks de física con desvío perfecto desde que se pulsa la nota (6 = 100 ms a 60 fps).
+@export_range(1, 30) var note_perfect_ticks := 6
+## Fracción de la velocidad de carrera que conserva con la nota mantenida.
+@export_range(0.0, 1.0) var guard_move_factor := 0.35
+## Velocidad del empujón hacia atrás al bloquear (px/s).
+@export var block_push_speed := 480.0
+
 ## Un golpe del combo ha tocado algo de la capa pesadillas.
 signal hit_landed(target: Node2D, step: int)
+## Un ataque ha llegado a Iris: desviado, bloqueado o recibido.
+signal attack_received(result: HitResult, source: Node2D)
+## Distancia en ticks entre la pulsación de la nota y un ataque por delante:
+## negativa si pulsó antes del golpe, positiva si pulsó después.
+signal note_timing(ticks: int)
 
 enum AttackPhase { NONE, WINDUP, ACTIVE, RECOVERY }
+enum NotePhase { NONE, PERFECT, GUARD }
+enum HitResult { DEFLECTED, BLOCKED, HIT }
 
 const COMBO_LENGTH := 3
 ## Rotación de la horquilla (rad) en cada fase: alzada, golpe abajo, vuelta.
 const FORK_POSES := { AttackPhase.NONE: 0.0, AttackPhase.WINDUP: -0.7, AttackPhase.ACTIVE: 1.9, AttackPhase.RECOVERY: 1.2 }
+## Horquilla inclinada hacia delante mientras suena la nota.
+const FORK_NOTE_POSE := 0.35
+const FORK_COLOR := Color(0.078, 0.086, 0.102, 1)
+const DEFLECT_COLOR := Color(0.95, 0.72, 0.18, 1)
+const BLOCK_COLOR := Color(0.55, 0.55, 0.6, 1)
+## Duración de los destellos provisionales, en ticks.
+const FLASH_TICKS := 8
+const HIT_BLINK_TICKS := 16
+## Hasta cuántos ticks después de un golpe recibido se mide «llegaste tarde».
+const LATE_WINDOW_TICKS := 30
+## Ticks que se ve la lectura provisional de la nota encima de Iris.
+const TIMING_LABEL_TICKS := 90
 
 ## 1 mirando a la derecha, -1 a la izquierda.
 var facing := 1
 var attack_phase := AttackPhase.NONE
 ## Golpe del combo en curso (1-3); 0 si no está golpeando.
 var combo_step := 0
+var note_phase := NotePhase.NONE
 
 var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _attack_buffer_left := 0.0
 var _phase_ticks_left := 0
 var _hit_targets: Array[Node2D] = []
+var _note_ticks := 0
+## La nota se pulsó durante el fotograma activo del golpe: suena en cuanto acabe.
+var _note_pending := false
+var _flash_ticks_left := 0
+var _blink_ticks_left := 0
+var _ticks_since_front_hit := LATE_WINDOW_TICKS
+var _timing_label_ticks_left := 0
+## Lectura provisional de la nota; la sustituirá el HUD de depuración (pieza 08).
+var _timing_label: Label
 
 @onready var _body: Node2D = $Body
 @onready var _fork_pivot: Node2D = $Body/ForkPivot
+@onready var _fork: Line2D = $Body/ForkPivot/Fork
 @onready var _hitboxes: Array[Area2D] = [$Body/Hitboxes/Hit1, $Body/Hitboxes/Hit2, $Body/Hitboxes/Hit3]
 
 
@@ -76,12 +114,23 @@ func _ready() -> void:
 		hitbox.monitoring = false
 		hitbox.body_entered.connect(_on_hitbox_touched)
 		hitbox.area_entered.connect(_on_hitbox_touched)
+	_timing_label = Label.new()
+	_timing_label.position = Vector2(-160, -250)
+	_timing_label.size = Vector2(320, 40)
+	_timing_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_timing_label.add_theme_font_size_override("font_size", 26)
+	_timing_label.add_theme_color_override("font_color", FORK_COLOR)
+	_timing_label.visible = false
+	add_child(_timing_label)
+	note_timing.connect(_show_note_timing)
 
 
 func _physics_process(delta: float) -> void:
 	var on_floor := is_on_floor()
 	_update_timers(delta, on_floor)
+	_update_note()
 	_update_attack(delta)
+	_update_feedback()
 	_move_horizontal(delta, on_floor)
 	_jump()
 	_apply_gravity(delta)
@@ -96,6 +145,98 @@ func _update_timers(delta: float, on_floor: bool) -> void:
 		_buffer_left = maxf(_buffer_left - delta, 0.0)
 
 
+func _update_note() -> void:
+	if not Input.is_action_pressed("note"):
+		note_phase = NotePhase.NONE
+		_note_pending = false
+		return
+	if Input.is_action_just_pressed("note") or _note_pending:
+		if attack_phase == AttackPhase.ACTIVE:
+			_note_pending = true  # el fotograma activo del golpe se respeta
+			return
+		_note_pending = false
+		_cancel_attack()
+		note_phase = NotePhase.PERFECT
+		_note_ticks = 0
+		if _ticks_since_front_hit < LATE_WINDOW_TICKS:
+			note_timing.emit(_ticks_since_front_hit)
+			_ticks_since_front_hit = LATE_WINDOW_TICKS
+		return
+	if note_phase == NotePhase.NONE:
+		return
+	_note_ticks += 1
+	if note_phase == NotePhase.PERFECT and _note_ticks >= note_perfect_ticks:
+		note_phase = NotePhase.GUARD
+
+
+func _cancel_attack() -> void:
+	for hitbox in _hitboxes:
+		hitbox.monitoring = false
+	attack_phase = AttackPhase.NONE
+	combo_step = 0
+	_attack_buffer_left = 0.0
+
+
+## Entrada de cualquier ataque de pesadilla. Devuelve si Iris lo desvió, lo bloqueó o lo recibió.
+func receive_attack(source: Node2D) -> HitResult:
+	var from_front := (source.global_position.x - global_position.x) * facing >= 0.0
+	var result := HitResult.HIT
+	if from_front and note_phase == NotePhase.PERFECT:
+		result = HitResult.DEFLECTED
+	elif from_front and note_phase == NotePhase.GUARD:
+		result = HitResult.BLOCKED
+	if from_front and is_noting():
+		note_timing.emit(-_note_ticks)
+	elif from_front:
+		_ticks_since_front_hit = 0
+	match result:
+		HitResult.DEFLECTED:
+			_flash_fork(DEFLECT_COLOR)
+		HitResult.BLOCKED:
+			_flash_fork(BLOCK_COLOR)
+			velocity.x = -facing * block_push_speed
+		HitResult.HIT:
+			_blink_ticks_left = HIT_BLINK_TICKS
+	attack_received.emit(result, source)
+	return result
+
+
+func is_noting() -> bool:
+	return note_phase != NotePhase.NONE
+
+
+func _flash_fork(color: Color) -> void:
+	_fork.default_color = color
+	_flash_ticks_left = FLASH_TICKS
+
+
+## Respuesta visual provisional hasta la Fase 2: pose de la horquilla, destellos y parpadeo.
+func _update_feedback() -> void:
+	_fork_pivot.rotation = FORK_NOTE_POSE if is_noting() else FORK_POSES[attack_phase]
+	if _flash_ticks_left > 0:
+		_flash_ticks_left -= 1
+		if _flash_ticks_left == 0:
+			_fork.default_color = FORK_COLOR
+	if _blink_ticks_left > 0:
+		_blink_ticks_left -= 1
+		_body.visible = _blink_ticks_left % 4 < 2
+	_ticks_since_front_hit = mini(_ticks_since_front_hit + 1, LATE_WINDOW_TICKS)
+	if _timing_label_ticks_left > 0:
+		_timing_label_ticks_left -= 1
+		_timing_label.visible = _timing_label_ticks_left > 0
+
+
+func _show_note_timing(ticks: int) -> void:
+	if ticks > 0:
+		_timing_label.text = "TARDE · %d ticks después del golpe" % ticks
+	elif -ticks < note_perfect_ticks:
+		_timing_label.text = "DESVÍO · %d ticks antes del golpe" % -ticks
+	else:
+		_timing_label.text = "PRONTO · %d ticks antes (ventana %d)" % [-ticks, note_perfect_ticks]
+	_timing_label.visible = true
+	_timing_label_ticks_left = TIMING_LABEL_TICKS
+
+
 func _update_attack(delta: float) -> void:
 	if Input.is_action_just_pressed("attack"):
 		_attack_buffer_left = attack_buffer
@@ -108,10 +249,11 @@ func _update_attack(delta: float) -> void:
 	if _attack_buffer_left > 0.0 and _can_start_attack():
 		_attack_buffer_left = 0.0
 		_start_attack(combo_step + 1 if attack_phase == AttackPhase.RECOVERY else 1)
-	_fork_pivot.rotation = FORK_POSES[attack_phase]
 
 
 func _can_start_attack() -> bool:
+	if is_noting():
+		return false
 	return attack_phase == AttackPhase.NONE \
 		or (attack_phase == AttackPhase.RECOVERY and combo_step < COMBO_LENGTH)
 
@@ -156,12 +298,17 @@ func _move_horizontal(delta: float, on_floor: bool) -> void:
 	if attacking and not on_floor:
 		return  # en el aire mantiene la inercia
 	var dir := Input.get_axis("move_left", "move_right")
-	var target_speed := dir * run_speed * (attack_move_factor if attacking else 1.0)
+	var speed_factor := 1.0
+	if attacking:
+		speed_factor = attack_move_factor
+	elif is_noting():
+		speed_factor = guard_move_factor
+	var target_speed := dir * run_speed * speed_factor
 	var rate := acceleration if absf(dir) > 0.01 else deceleration
 	if not on_floor:
 		rate *= air_control
 	velocity.x = move_toward(velocity.x, target_speed, rate * delta)
-	if absf(dir) > 0.01 and not attacking:
+	if absf(dir) > 0.01 and not attacking and not is_noting():
 		facing = 1 if dir > 0.0 else -1
 		_body.scale.x = facing
 
