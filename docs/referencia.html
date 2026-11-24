@@ -15,12 +15,15 @@
   </div>
   <!-- Cada enlace apunta al id de una <section data-view>. Al añadir una pieza, añade aquí su enlace. -->
   <nav aria-label="Apartados">
-    <span class="nav-group">General</span>
+    <!-- Grupos por la pregunta: Ahora (qué me toca hoy) · Proyecto (cómo es esto)
+         · Piezas (cómo funciona X) · Archivo (qué se hizo y cuándo). -->
+    <span class="nav-group">Ahora</span>
     <a href="#retomar">Retomar aquí</a>
+    <a href="#pendiente">Pendiente de decidir</a>
+    <span class="nav-group">Proyecto</span>
     <a href="#estado">Estado de la fase</a>
     <a href="#base">Base del proyecto</a>
-    <a href="#historial">Historial</a>
-    <a href="#pendiente">Pendiente de decidir</a>
+    <a href="#trampas">Trampas conocidas</a>
     <span class="nav-group">Piezas</span>
     <a href="#movimiento"><span class="nav-num">01</span>Correr y saltar</a>
     <a href="#golpe"><span class="nav-num">02</span>Golpe de horquilla</a>
@@ -29,6 +32,8 @@
     <a href="#remate"><span class="nav-num">05</span>Remate</a>
     <a href="#pesadilla"><span class="nav-num">06</span>Pesadilla de prueba</a>
     <a href="#vida"><span class="nav-num">07</span>Vida y arroparse</a>
+    <a href="#hud"><span class="nav-num">08</span>HUD de depuración</a>
+    <span class="nav-group">Archivo</span>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
       <summary class="nav-group">Propuestas</summary>
@@ -38,9 +43,10 @@
         <a href="propuestas/05_remate.html"><span class="nav-num">05</span>Remate · hecha</a>
         <a href="propuestas/06_pesadilla.html"><span class="nav-num">06</span>Pesadilla · hecha</a>
         <a href="propuestas/07_vida.html"><span class="nav-num">07</span>Vida y arroparse · hecha</a>
-        <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · pendiente</a>
+        <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · hecha</a>
       </div>
     </details>
+    <a href="#historial">Historial</a>
   </nav>
 </aside>
 <main>
@@ -71,7 +77,7 @@
     <li><span class="pass">HECHO</span><span>05 · Remate</span></li>
     <li><span class="pass">HECHO</span><span>06 · Pesadilla de prueba</span></li>
     <li><span class="pass">HECHO</span><span>07 · Vida y arroparse</span></li>
-    <li><span class="todo">—</span><span>08 · HUD de depuración</span></li>
+    <li><span class="pass">HECHO</span><span>08 · HUD de depuración</span></li>
     <li><span class="todo">—</span><span>09 · Sesión de ajuste</span></li>
   </ul>
 </section>
@@ -85,9 +91,25 @@
       <tr><td>Física</td><td>60 ticks por segundo</td></tr>
       <tr><td>Resolución base</td><td class="num">1920 × 1080</td></tr>
       <tr><td>Capas de física</td><td>1 <code>mundo</code> · 2 <code>iris</code> · 3 <code>pesadillas</code> (máscara 4)</td></tr>
-      <tr><td>Acciones de entrada</td><td><code>move_left</code> <code>move_right</code> <code>jump</code> <code>attack</code> <code>note</code> <code>element</code> <code>switch_note</code> <code>wrap</code> <code>interact</code></td></tr>
+      <tr><td>Acciones de entrada</td><td><code>move_left</code> <code>move_right</code> <code>jump</code> <code>attack</code> <code>note</code> <code>element</code> <code>switch_note</code> <code>wrap</code> <code>interact</code> <code>debug_hud</code></td></tr>
       <tr><td>Escena de prueba</td><td><code>scenes/levels/bosque_prueba.tscn</code>: suelo, dos paredes, tres repisas, un escalón y la pesadilla de prueba. Iris empieza en x 1135, entre las repisas 1 y 2; la pesadilla, en x 2000</td></tr>
       <tr><td>Iris</td><td><code>scenes/player/iris.tscn</code> + <code>scripts/player/iris.gd</code> (clase <code>Iris</code>, CharacterBody2D)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Controles · <code>project.godot</code></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Acción</th><th>Teclado</th><th>Mando (Xbox · PlayStation)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">move_left</td><td>A · ←</td><td>Stick izquierdo ← · cruceta ←</td></tr>
+      <tr><td class="mono">move_right</td><td>D · →</td><td>Stick izquierdo → · cruceta →</td></tr>
+      <tr><td class="mono">jump</td><td>Espacio</td><td>A · ✕</td></tr>
+      <tr><td class="mono">attack</td><td>J</td><td>X · □</td></tr>
+      <tr><td class="mono">note</td><td>K</td><td>LB · L1</td></tr>
+      <tr><td class="mono">element</td><td>L</td><td>B · ○</td></tr>
+      <tr><td class="mono">switch_note</td><td>Tab</td><td>RB · R1</td></tr>
+      <tr><td class="mono">wrap</td><td>F</td><td>Y · △</td></tr>
+      <tr><td class="mono">interact</td><td>W · ↑</td><td>Stick izquierdo ↑ · cruceta ↑</td></tr>
+      <tr><td class="mono">debug_hud</td><td>F3</td><td>—</td></tr>
     </tbody>
   </table></div>
   <h3>Nodos de Iris</h3>
@@ -99,8 +121,7 @@
       <tr><td class="mono">Body/ForkPivot/Fork</td><td>Horquilla; el pivote está en la mano y gira en cada fase del golpe</td></tr>
       <tr><td class="mono">Body/Hitboxes/Hit1..3</td><td>Una hitbox por golpe del combo</td></tr>
       <tr><td class="mono">Body/FinisherReach</td><td>Alcance del remate: 160 × 160 px a 90 px por delante, máscara <code>pesadillas</code></td></tr>
-      <tr><td class="mono">Resonance</td><td>Resonancia de Iris y su barra provisional, a 200 px sobre los pies</td></tr>
-      <tr><td class="mono">TimingLabel (por código)</td><td>Lectura provisional de la nota encima de Iris; la sustituirá el HUD (08)</td></tr>
+      <tr><td class="mono">Resonance</td><td>Resonancia de Iris (sin dibujo; la muestra el HUD)</td></tr>
       <tr><td class="mono">Camera</td><td>Cámara con suavizado 6, a 160 px sobre los pies</td></tr>
     </tbody>
   </table></div>
@@ -113,7 +134,20 @@
 "$GODOT" --headless --path . --script res://tests/test_resonancia.gd
 "$GODOT" --headless --path . --script res://tests/test_remate.gd
 "$GODOT" --headless --path . --script res://tests/test_pesadilla.gd
-"$GODOT" --headless --path . --script res://tests/test_vida.gd</pre>
+"$GODOT" --headless --path . --script res://tests/test_vida.gd
+"$GODOT" --headless --path . --script res://tests/test_hud.gd</pre>
+</section>
+
+<!-- ===================================================================== -->
+<!-- Se añade fila en RECORD cuando una pieza tropieza con algo raro. Solo soluciones comprobadas. -->
+<section id="trampas" data-view>
+  <h2>Trampas conocidas</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3" class="note">Ninguna registrada todavía.</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <!-- ===================================================================== -->
@@ -489,12 +523,50 @@
 </section>
 
 <!-- ===================================================================== -->
+<section id="hud" class="piece" data-view>
+  <span class="eyebrow">Pieza 08 · <a href="propuestas/08_hud.html">propuesta</a></span>
+  <h2>HUD de depuración</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Arriba a la izquierda, un panel de tinta semitransparente con texto color papel, fijo aunque Iris se mueva. Muestra <code>vida ■■■■□ 4/5 · hilo 1/3</code>, las barras con número de la Resonancia de Iris y de la pesadilla (en ámbar y con <b>DESVELADA</b> al llenarse; <b>dormida</b> durante el remate), y la ventana de desvío: al pulsar la nota se enciende una casilla por tick hasta 6; luego se pone gris (bloqueo) y al soltar se apaga. Debajo, la última medida: <code>DESVÍO · 3 ticks antes</code>, <code>PRONTO · 9 ticks antes</code> o <code>TARDE · 4 ticks después</code>, hasta la siguiente. <b>F3</b> lo oculta y lo muestra. Ya no hay lecturas ni barras encima de Iris ni de la pesadilla.</p>
+
+  <h3>Valores · grupo «HUD»</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">font_size</td><td class="num">26</td><td>Tamaño del texto del panel</td></tr>
+      <tr><td class="mono">start_visible</td><td>sí</td><td>Si el panel sale visible al arrancar</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li><code>scenes/ui/hud_depuracion.tscn</code>: CanvasLayer (capa 10) con <code>scripts/ui/hud_depuracion.gd</code>, instanciado el último en <code>bosque_prueba.tscn</code>; crea sus nodos por código.</li>
+    <li>Encuentra a Iris y a la pesadilla por grupo (<code>player</code>, <code>nightmares</code>) y se conecta a las señales que ya existían: <code>health_changed</code>, <code>yarn_changed</code>, <code>changed</code>, <code>unsettled</code>, <code>settled</code>, <code>note_timing</code> y <code>nightmare_slept</code>.</li>
+    <li>La tira lee cada tick <code>note_phase</code> y <code>note_ticks()</code> de Iris; tiene tantas casillas como <code>note_perfect_ticks</code>.</li>
+    <li>Fuera las lecturas provisionales de <code>iris.gd</code> y el <code>_draw</code> de <code>resonance.gd</code>, que sigue siendo Node2D.</li>
+  </ul>
+
+  <h3>Pruebas · <code>tests/test_hud.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Encuentra a Iris y a la pesadilla por grupo; vida e hilo al empezar</span></li>
+    <li><span class="pass">OK</span><span>Un golpe y gastar hilo se ven en el mismo tick</span></li>
+    <li><span class="pass">OK</span><span>La barra de Iris sigue su Resonancia (35/100, relleno al 35 %); llena, la pesadilla marca DESVELADA en ámbar</span></li>
+    <li><span class="pass">OK</span><span>La tira enciende 1 casilla por tick hasta 6; al séptimo, bloqueo; al soltar, apagada</span></li>
+    <li><span class="pass">OK</span><span>Medidas −3, −9 y +4 dan DESVÍO, PRONTO y TARDE</span></li>
+    <li><span class="pass">OK</span><span><code>debug_hud</code> lo oculta y lo muestra</span></li>
+  </ul>
+  <p class="note">Jugado por Pedro: correcto.</p>
+</section>
+
+<!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
     <li>¿Castigo por machacar la nota (anti-spam)? Se mira en la sesión de ajuste (09).</li>
     <li>¿Golpear con la nota mantenida debería soltar la guardia y golpear? Ahora no se puede.</li>
-    <li>🟡 Por vetar · 08: panel del HUD de tinta semitransparente con texto color papel.</li>
+    <li>HUD definitivo (fase 2): ¿barras de Resonancia debajo de cada personaje y con otro estilo? Vida e hilo seguirían en el HUD, con otro estilo; la tira de la nota es solo para depurar.</li>
     <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
   </ul>
 </section>
@@ -512,6 +584,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-11-24</td><td>08 · HUD de depuración; fuera las lecturas y barras provisionales</td><td class="num">88ea6d1</td></tr>
       <tr><td class="num">2026-11-22</td><td>07 · Vida y arroparse (también suspendida en el aire); el picotazo se acerca a 130 px</td><td class="num">aa465f3</td></tr>
       <tr><td class="num">2026-11-21</td><td>06 · Pesadilla de prueba; se borra el metrónomo</td><td class="num">ce2a485</td></tr>
       <tr><td class="num">2026-11-21</td><td>05 · Remate sobre el metrónomo Desvelado</td><td class="num">f6d0050</td></tr>

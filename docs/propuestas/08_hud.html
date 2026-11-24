@@ -13,9 +13,13 @@
 <header>
   <span class="eyebrow">Propuesta · Pieza 08 · Fase 1 · <a href="../referencia.html" target="_top">volver a la referencia</a></span>
   <h1>HUD de depuración</h1>
-  <span class="status done">Aprobada · A-A-A</span>
+  <span class="status done">Hecha · A-A-A</span>
   <p class="lead">Un panel fijo en la esquina de la pantalla con todo lo que hace falta para la sesión de ajuste: vida, hilo, las dos Resonancias y la ventana de desvío tick a tick.</p>
 </header>
+
+<!-- ===== DECIDIR — ¿qué tengo que responder? ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
 
 <section class="box">
   <h2>Decides tú</h2>
@@ -35,6 +39,11 @@
     <div class="option"><b>B</b> · Siempre visible, sin tecla</div>
   </div>
 </section>
+</section>
+
+<!-- ===== RESULTADO — ¿qué cambia para mí? ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
 
 <section>
   <h2>Qué vas a notar al jugar</h2>
@@ -46,6 +55,11 @@
     <li>Cuando un ataque llega, la línea de debajo dice cómo fue: <code>DESVÍO · 3 ticks antes</code>, <code>PRONTO · 9 ticks antes</code> o <code>TARDE · 4 ticks después</code>. Se queda hasta la siguiente medida.</li>
   </ol>
 </section>
+</section>
+
+<!-- ===== PLAN TÉCNICO — ¿cómo se hace? ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
 
 <section>
   <h2>Cómo lo hago</h2>
@@ -88,6 +102,11 @@
     </tbody>
   </table></div>
 </section>
+</section>
+
+<!-- ===== GARANTÍAS — ¿cómo sé que está bien? ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
 
 <section>
   <h2>Pruebas que añado</h2>
@@ -106,6 +125,11 @@
     <li>A 60 fps la tira enciende 6 casillas en 100 ms: se ve como un parpadeo. Sirve para ver dónde cayó tu pulsación si lo miras quieto; para leerla jugando, la medida de texto es la que cuenta.</li>
   </ul>
 </section>
+</section>
+
+<!-- ===== BITÁCORA — ¿qué pasó al ejecutar? ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
 
 <section>
   <h2>Decidido por el agente</h2>
@@ -115,6 +139,7 @@
     <li>🟢 Fuera los <code>resonance.visible</code> de Iris y la pesadilla (solo ocultaban la barra); las dos pruebas que lo comprobaban ya no lo miran.</li>
     <li>🟡 Panel de tinta semitransparente con texto color papel; la tira tiene tantas casillas como <code>note_perfect_ticks</code>.</li>
   </ul>
+</section>
 </section>
 
 </main>
