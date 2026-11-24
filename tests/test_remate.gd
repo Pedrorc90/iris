@@ -114,7 +114,7 @@ func _run() -> void:
 	_check(pesadilla.is_asleep() and not attacked[0], "dormida no ataca durante %.1f s" % pesadilla.sleep_time)
 	_check(not pesadilla.can_be_finished(), "dormida no se puede volver a rematar")
 	await _frames(35)
-	_check(not pesadilla.is_asleep() and pesadilla.resonance.value == 0.0 and pesadilla.resonance.visible, "despierta con la Resonancia a 0")
+	_check(not pesadilla.is_asleep() and pesadilla.resonance.value == 0.0, "despierta con la Resonancia a 0")
 	pesadilla.set_physics_process(false)
 	await _frames(30)
 

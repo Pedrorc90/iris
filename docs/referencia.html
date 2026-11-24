@@ -38,6 +38,7 @@
         <a href="propuestas/05_remate.html"><span class="nav-num">05</span>Remate · hecha</a>
         <a href="propuestas/06_pesadilla.html"><span class="nav-num">06</span>Pesadilla · hecha</a>
         <a href="propuestas/07_vida.html"><span class="nav-num">07</span>Vida y arroparse · hecha</a>
+        <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · pendiente</a>
       </div>
     </details>
   </nav>
@@ -47,12 +48,12 @@
 <!-- ===================================================================== -->
 <!-- Lo reescribe /wrap al cerrar cada sesión. Es la primera vista al abrir el archivo. -->
 <section id="retomar" data-view>
-  <span class="eyebrow">Última sesión · 2026-11-21</span>
+  <span class="eyebrow">Última sesión · 2026-11-23</span>
   <h2>Retomar aquí</h2>
   <ul>
-    <li><strong>Siguiente paso:</strong> redactar la propuesta 04 · Resonancia (postura de Iris y de la pesadilla; llena = Desvelada).</li>
-    <li><strong>A medias:</strong> nada.</li>
-    <li><strong>Archivos en juego:</strong> <code>docs/propuestas/_plantilla.html</code> → <code>docs/propuestas/04_resonancia.html</code>.</li>
+    <li><strong>Siguiente paso:</strong> Pedro juega el HUD 08 (golpe, arroparse, desvío pronto/tarde, nota mantenida, F3); con su OK, sección 08 en la referencia, propuesta a «Hecha» y commit.</li>
+    <li><strong>A medias:</strong> pieza 08 implementada y con las 8 pruebas en verde, sin jugar ni commitear.</li>
+    <li><strong>Archivos en juego:</strong> <code>scripts/ui/hud_depuracion.gd</code>, <code>scenes/ui/hud_depuracion.tscn</code>, <code>tests/test_hud.gd</code>, <code>docs/propuestas/08_hud.html</code>.</li>
   </ul>
   <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
 </section>
@@ -493,6 +494,7 @@
   <ul>
     <li>¿Castigo por machacar la nota (anti-spam)? Se mira en la sesión de ajuste (09).</li>
     <li>¿Golpear con la nota mantenida debería soltar la guardia y golpear? Ahora no se puede.</li>
+    <li>🟡 Por vetar · 08: panel del HUD de tinta semitransparente con texto color papel.</li>
     <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
   </ul>
 </section>

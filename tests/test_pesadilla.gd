@@ -91,7 +91,7 @@ func _run() -> void:
 	await _frames(_secs(pesadilla.sleep_time) - 10)
 	_check(received.is_empty() and pesadilla.is_asleep(), "dormida no ataca")
 	await _until(func() -> bool: return not pesadilla.is_asleep(), 30)
-	_check(pesadilla.resonance.value == 0.0 and pesadilla.resonance.visible, "despierta con la Resonancia a 0")
+	_check(pesadilla.resonance.value == 0.0, "despierta con la Resonancia a 0")
 
 	# La elección respeta claw_weight.
 	pesadilla.rng.seed = 12345

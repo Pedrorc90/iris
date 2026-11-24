@@ -69,6 +69,7 @@ var _planned := -1
 
 func _ready() -> void:
 	rng.randomize()
+	add_to_group("nightmares")
 	for hitbox: Area2D in _hitboxes.values():
 		hitbox.monitoring = false
 		hitbox.body_entered.connect(_on_attack_touched)
@@ -96,7 +97,6 @@ func _physics_process(delta: float) -> void:
 		State.ASLEEP:
 			velocity.x = 0.0
 			if _tick(delta):
-				resonance.visible = true
 				state = State.CHASE
 	velocity.y += gravity * delta
 	move_and_slide()
@@ -191,7 +191,6 @@ func hold_finisher() -> void:
 func receive_finisher() -> void:
 	_planned = -1
 	resonance.reset()
-	resonance.visible = false
 	_hitboxes_off()
 	state = State.ASLEEP
 	_state_left = sleep_time

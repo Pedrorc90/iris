@@ -120,8 +120,6 @@ const FLASH_TICKS := 8
 const WRAP_COLOR := Color(0.96, 0.94, 0.9, 1)
 ## Hasta cuántos ticks después de un golpe recibido se mide «llegaste tarde».
 const LATE_WINDOW_TICKS := 30
-## Ticks que se ve la lectura provisional de la nota encima de Iris.
-const TIMING_LABEL_TICKS := 90
 
 ## 1 mirando a la derecha, -1 a la izquierda.
 var facing := 1
@@ -145,11 +143,6 @@ var _note_pending := false
 var _flash_ticks_left := 0
 var _blink_ticks_left := 0
 var _ticks_since_front_hit := LATE_WINDOW_TICKS
-var _timing_label_ticks_left := 0
-## Lectura provisional de la nota; la sustituirá el HUD de depuración (pieza 08).
-var _timing_label: Label
-## Lectura provisional de vida e hilo; la sustituirá el HUD de depuración (pieza 08).
-var _status_label: Label
 var _invulnerable_left := 0.0
 var _wrapping := false
 var _wrap_left := 0.0
@@ -171,22 +164,7 @@ func _ready() -> void:
 		hitbox.monitoring = false
 		hitbox.body_entered.connect(_on_hitbox_touched)
 		hitbox.area_entered.connect(_on_hitbox_touched)
-	_timing_label = Label.new()
-	_timing_label.position = Vector2(-160, -250)
-	_timing_label.size = Vector2(320, 40)
-	_timing_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_timing_label.add_theme_font_size_override("font_size", 26)
-	_timing_label.add_theme_color_override("font_color", FORK_COLOR)
-	_timing_label.visible = false
-	add_child(_timing_label)
-	note_timing.connect(_show_note_timing)
-	_status_label = Label.new()
-	_status_label.position = Vector2(-160, -300)
-	_status_label.size = Vector2(320, 40)
-	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status_label.add_theme_font_size_override("font_size", 26)
-	_status_label.add_theme_color_override("font_color", FORK_COLOR)
-	add_child(_status_label)
+	add_to_group("player")
 	_cape_color = _cape.color
 	_spawn_position = global_position
 	_set_health(max_health)
@@ -271,18 +249,11 @@ func _brake(delta: float, on_floor: bool) -> void:
 func _set_health(value: int) -> void:
 	health = clampi(value, 0, max_health)
 	health_changed.emit(health, max_health)
-	_update_status_label()
 
 
 func _set_yarn(value: int) -> void:
 	yarn = clampi(value, 0, max_yarn)
 	yarn_changed.emit(yarn)
-	_update_status_label()
-
-
-func _update_status_label() -> void:
-	if _status_label != null:
-		_status_label.text = "vida %d/%d · hilo %d" % [health, max_health, yarn]
 
 
 func is_defeated() -> bool:
@@ -295,7 +266,6 @@ func _defeat() -> void:
 	note_phase = NotePhase.NONE
 	_note_pending = false
 	resonance.reset()
-	resonance.visible = false
 	velocity = Vector2.ZERO
 	_blink_ticks_left = 0
 	_body.visible = false
@@ -311,7 +281,6 @@ func _update_defeat(delta: float) -> void:
 	velocity = Vector2.ZERO
 	_invulnerable_left = 0.0
 	_body.visible = true
-	resonance.visible = true
 	_set_health(max_health)
 
 
@@ -397,6 +366,11 @@ func receive_attack(source: Node2D) -> HitResult:
 	return result
 
 
+## Ticks desde que empezó a sonar la nota en curso; 0 en el tick de la pulsación.
+func note_ticks() -> int:
+	return _note_ticks
+
+
 func is_noting() -> bool:
 	return note_phase != NotePhase.NONE
 
@@ -424,20 +398,6 @@ func _update_feedback() -> void:
 		_blink_ticks_left -= 1
 		_body.visible = _blink_ticks_left % 4 < 2
 	_ticks_since_front_hit = mini(_ticks_since_front_hit + 1, LATE_WINDOW_TICKS)
-	if _timing_label_ticks_left > 0:
-		_timing_label_ticks_left -= 1
-		_timing_label.visible = _timing_label_ticks_left > 0
-
-
-func _show_note_timing(ticks: int) -> void:
-	if ticks > 0:
-		_timing_label.text = "TARDE · %d ticks después del golpe" % ticks
-	elif -ticks < note_perfect_ticks:
-		_timing_label.text = "DESVÍO · %d ticks antes del golpe" % -ticks
-	else:
-		_timing_label.text = "PRONTO · %d ticks antes (ventana %d)" % [-ticks, note_perfect_ticks]
-	_timing_label.visible = true
-	_timing_label_ticks_left = TIMING_LABEL_TICKS
 
 
 func _update_attack(delta: float) -> void:

@@ -2,7 +2,6 @@ class_name Resonance
 extends Node2D
 ## Resonancia (postura) reutilizable: se llena al recibir, se vacía sola si deja de recibir
 ## y, llena, deja al dueño Desvelado unos segundos antes de volver a 0.
-## Dibuja una barra provisional encima del dueño; se quita con el HUD de depuración (pieza 08).
 
 ## Ha cambiado el valor de la Resonancia.
 signal changed(value: float, max_value: float)
@@ -21,11 +20,6 @@ signal settled
 ## Segundos que dura la Desvelada.
 @export var unsettled_time := 1.0
 
-const BAR_SIZE := Vector2(120, 8)
-const BAR_BACK := Color(0.078, 0.086, 0.102, 0.25)
-const BAR_FILL := Color(0.478, 0.271, 0.659, 1)
-const BAR_UNSETTLED := Color(0.95, 0.72, 0.18, 1)
-
 var value := 0.0
 
 var _drain_wait_left := 0.0
@@ -42,7 +36,6 @@ func add(amount: float) -> void:
 	_set_value(minf(value + amount, max_value))
 	if value >= max_value:
 		_unsettled_left = unsettled_time
-		queue_redraw()
 		unsettled.emit()
 
 
@@ -61,7 +54,6 @@ func reset() -> void:
 	_unsettled_left = 0.0
 	_drain_wait_left = 0.0
 	_set_value(0.0)
-	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -86,12 +78,4 @@ func _set_value(new_value: float) -> void:
 		return
 	value = new_value
 	changed.emit(value, max_value)
-	queue_redraw()
 
-
-func _draw() -> void:
-	var origin := Vector2(-BAR_SIZE.x / 2.0, 0.0)
-	draw_rect(Rect2(origin, BAR_SIZE), BAR_BACK)
-	var ratio := value / max_value if max_value > 0.0 else 0.0
-	var fill_color := BAR_UNSETTLED if is_unsettled() else BAR_FILL
-	draw_rect(Rect2(origin, Vector2(BAR_SIZE.x * ratio, BAR_SIZE.y)), fill_color)

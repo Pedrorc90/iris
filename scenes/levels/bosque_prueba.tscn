@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/iris.tscn" id="1_iris"]
 [ext_resource type="PackedScene" path="res://scenes/nightmares/pesadilla_prueba.tscn" id="2_pesadilla"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_depuracion.tscn" id="3_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Floor"]
 size = Vector2(3600, 200)
@@ -111,3 +112,5 @@ position = Vector2(1135, 990)
 
 [node name="PesadillaPrueba" parent="." instance=ExtResource("2_pesadilla")]
 position = Vector2(2000, 1000)
+
+[node name="HudDepuracion" parent="." instance=ExtResource("3_hud")]
