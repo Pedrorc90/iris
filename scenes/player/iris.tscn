@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/iris.gd" id="1_iris"]
 [ext_resource type="Script" path="res://scripts/combat/resonance.gd" id="2_resonance"]
@@ -15,6 +15,9 @@ size = Vector2(150, 160)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit3"]
 size = Vector2(190, 190)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitdown"]
+size = Vector2(110, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_finisher"]
 size = Vector2(160, 160)
@@ -96,6 +99,15 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Body/Hitboxes/Hit3"]
 position = Vector2(110, -95)
 shape = SubResource("RectangleShape2D_hit3")
+
+[node name="HitDown" type="Area2D" parent="Body/Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitboxes/HitDown"]
+position = Vector2(0, 35)
+shape = SubResource("RectangleShape2D_hitdown")
 
 [node name="Arm" type="Line2D" parent="Body"]
 points = PackedVector2Array(4, -98, 18, -80, 30, -90)

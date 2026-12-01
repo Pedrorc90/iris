@@ -44,6 +44,10 @@ extends CharacterBody2D
 @export var attack_buffer := 0.15
 ## Fracción de la velocidad de carrera que conserva al golpear en el suelo.
 @export_range(0.0, 1.0) var attack_move_factor := 0.2
+## Fotogramas activos del golpe hacia abajo (a attack_anim_fps): uno más que de frente, porque cayendo cuesta más acertar.
+@export_range(1, 10) var down_attack_active_frames := 2
+## Altura (px) a la que rebota Iris al acertar un golpe hacia abajo.
+@export var bounce_height := 180.0
 
 @export_group("Nota")
 ## Ticks de física con desvío perfecto desde que se pulsa la nota (6 = 100 ms a 60 fps).
@@ -105,6 +109,10 @@ enum NotePhase { NONE, PERFECT, GUARD }
 enum HitResult { DEFLECTED, BLOCKED, HIT, IMMUNE }
 
 const COMBO_LENGTH := 3
+## Paso del golpe hacia abajo: fuera del combo, usa la cuarta hitbox.
+const DOWN_STEP := 4
+## Rotación de la horquilla (rad) en el golpe hacia abajo: alzada, pincha abajo, vuelta.
+const FORK_DOWN_POSES := { AttackPhase.WINDUP: 1.2, AttackPhase.ACTIVE: 2.6, AttackPhase.RECOVERY: 2.4 }
 ## Rotación de la horquilla (rad) en cada fase: alzada, golpe abajo, vuelta.
 const FORK_POSES := { AttackPhase.NONE: 0.0, AttackPhase.WINDUP: -0.7, AttackPhase.ACTIVE: 1.9, AttackPhase.RECOVERY: 1.2 }
 ## Horquilla inclinada hacia delante mientras suena la nota.
@@ -149,12 +157,14 @@ var _wrap_left := 0.0
 var _defeated_left := 0.0
 var _spawn_position := Vector2.ZERO
 var _cape_color := Color.WHITE
+## Sube por un rebote: soltar el salto no lo corta.
+var _bouncing := false
 
 @onready var _body: Node2D = $Body
 @onready var _cape: Polygon2D = $Body/Cape
 @onready var _fork_pivot: Node2D = $Body/ForkPivot
 @onready var _fork: Line2D = $Body/ForkPivot/Fork
-@onready var _hitboxes: Array[Area2D] = [$Body/Hitboxes/Hit1, $Body/Hitboxes/Hit2, $Body/Hitboxes/Hit3]
+@onready var _hitboxes: Array[Area2D] = [$Body/Hitboxes/Hit1, $Body/Hitboxes/Hit2, $Body/Hitboxes/Hit3, $Body/Hitboxes/HitDown]
 @onready var resonance: Resonance = $Resonance
 @onready var _finisher_reach: Area2D = $Body/FinisherReach
 
@@ -386,6 +396,8 @@ func _update_feedback() -> void:
 		_fork_pivot.rotation = FORK_NOTE_POSE
 	elif is_finishing() and attack_phase == AttackPhase.WINDUP:
 		_fork_pivot.rotation = FORK_FINISHER_WINDUP_POSE
+	elif combo_step == DOWN_STEP and attack_phase != AttackPhase.NONE:
+		_fork_pivot.rotation = FORK_DOWN_POSES[attack_phase]
 	else:
 		_fork_pivot.rotation = FORK_POSES[attack_phase]
 	if is_wrapping():
@@ -410,6 +422,11 @@ func _update_attack(delta: float) -> void:
 		if _phase_ticks_left <= 0:
 			_advance_attack_phase()
 	if _attack_buffer_left <= 0.0:
+		return
+	if not is_on_floor() and Input.is_action_pressed("move_down"):
+		if attack_phase == AttackPhase.NONE and not is_noting() and not is_finishing():
+			_attack_buffer_left = 0.0
+			_start_attack(DOWN_STEP)
 		return
 	var target := _find_finisher_target()
 	if target != null:
@@ -468,7 +485,8 @@ func _advance_attack_phase() -> void:
 		AttackPhase.WINDUP:
 			_hit_targets.clear()
 			_hitboxes[combo_step - 1].monitoring = true
-			_set_attack_phase(AttackPhase.ACTIVE, attack_active_frames)
+			var active_frames := down_attack_active_frames if combo_step == DOWN_STEP else attack_active_frames
+			_set_attack_phase(AttackPhase.ACTIVE, active_frames)
 		AttackPhase.ACTIVE:
 			_hitboxes[combo_step - 1].monitoring = false
 			_set_attack_phase(AttackPhase.RECOVERY, attack_recovery_frames)
@@ -500,12 +518,19 @@ func _set_attack_phase(phase: AttackPhase, anim_frames: int) -> void:
 func _on_hitbox_touched(target: Node2D) -> void:
 	if attack_phase != AttackPhase.ACTIVE or target in _hit_targets:
 		return
+	if combo_step == DOWN_STEP and _hit_targets.is_empty():
+		_bounce()
 	_hit_targets.append(target)
 	hit_landed.emit(target, combo_step)
 	# La hurtbox suele ser hija de quien recibe el golpe.
 	var receiver: Node = target if target.has_method("receive_hit") else target.get_parent()
 	if receiver != null and receiver.has_method("receive_hit"):
 		receiver.receive_hit(combo_step)
+
+
+func _bounce() -> void:
+	velocity.y = -sqrt(2.0 * gravity_up() * bounce_height)
+	_bouncing = true
 
 
 func is_attacking() -> bool:
@@ -537,7 +562,9 @@ func _jump() -> void:
 		velocity.y = jump_velocity()
 		_buffer_left = 0.0
 		_coyote_left = 0.0
-	if Input.is_action_just_released("jump") and velocity.y < 0.0:
+	if velocity.y >= 0.0:
+		_bouncing = false
+	if Input.is_action_just_released("jump") and velocity.y < 0.0 and not _bouncing:
 		velocity.y *= jump_cut
 
 

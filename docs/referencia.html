@@ -34,6 +34,7 @@
     <a href="#vida"><span class="nav-num">07</span>Vida y arroparse</a>
     <a href="#hud"><span class="nav-num">08</span>HUD de depuración</a>
     <a href="#ajuste"><span class="nav-num">09</span>Sesión de ajuste</a>
+    <a href="#golpe-abajo"><span class="nav-num">10</span>Golpe hacia abajo</a>
     <span class="nav-group">Archivo</span>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
@@ -46,6 +47,7 @@
         <a href="propuestas/07_vida.html"><span class="nav-num">07</span>Vida y arroparse · hecha</a>
         <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · hecha</a>
         <a href="propuestas/09_ajuste.html"><span class="nav-num">09</span>Sesión de ajuste · hecha</a>
+        <a href="propuestas/10_golpe_abajo.html"><span class="nav-num">10</span>Golpe hacia abajo · hecha</a>
       </div>
     </details>
     <a href="#historial">Historial</a>
@@ -59,9 +61,9 @@
   <span class="eyebrow">Última sesión · 2026-12-01</span>
   <h2>Retomar aquí</h2>
   <ul>
-    <li><strong>Siguiente paso:</strong> fase 1 cerrada; escribir la propuesta de la pieza 10 (ataque hacia abajo).</li>
-    <li><strong>A medias:</strong> nada; la 09 está hecha y commiteada.</li>
-    <li><strong>Archivos en juego:</strong> <code>docs/propuestas/10_*.html</code> (por crear).</li>
+    <li><strong>Siguiente paso:</strong> fase 1 cerrada con la pieza 10; decidir con Pedro el arranque de la fase 2.</li>
+    <li><strong>A medias:</strong> nada; la 10 está hecha y commiteada.</li>
+    <li><strong>Archivos en juego:</strong> ninguno.</li>
   </ul>
   <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
 </section>
@@ -81,6 +83,7 @@
     <li><span class="pass">HECHO</span><span>07 · Vida y arroparse</span></li>
     <li><span class="pass">HECHO</span><span>08 · HUD de depuración</span></li>
     <li><span class="pass">HECHO</span><span>09 · Sesión de ajuste · fase 1 cerrada</span></li>
+    <li><span class="pass">HECHO</span><span>10 · Golpe hacia abajo (extra, tras la 09)</span></li>
   </ul>
 </section>
 
@@ -602,11 +605,46 @@
   <p class="note">Jugado por Pedro: los 5 bloques con su OK; con la nota mantenida sigue sin poder golpearse. El ataque hacia abajo queda como pieza 10.</p>
 </section>
 
+<section id="golpe-abajo" class="piece" data-view>
+  <span class="eyebrow">Pieza 10 · <a href="propuestas/10_golpe_abajo.html">propuesta</a></span>
+  <h2>Golpe hacia abajo</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>En el aire, S + J: la horquilla pincha hacia abajo con el ritmo del golpe (1 · 2 · 3 fotogramas a 12 fps). Si cae sobre una pesadilla, Iris rebota unos 170 px, le suma Resonancia y puede volver a pinchar; soltar el salto no corta el rebote. En el suelo, S + J es el golpe 1 del combo. No encadena combo ni remata.</p>
+
+  <h3>Valores</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Iris · down_attack_active_frames</td><td class="num">2</td><td>Fotogramas activos; uno más que de frente</td></tr>
+      <tr><td class="mono">Iris · bounce_height</td><td class="num">180 px (medido 171)</td><td>Altura del rebote</td></tr>
+      <tr><td class="mono">PesadillaPrueba · down_hit_resonance</td><td class="num">8</td><td>Lo que le llena cada pinchazo</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li>Acción <code>move_down</code> (S, flecha abajo, stick y cruceta abajo) en <code>project.godot</code>.</li>
+    <li>Reutiliza <code>AttackPhase</code> con <code>DOWN_STEP</code> = 4: cuarta hitbox <code>Body/Hitboxes/HitDown</code> (110 × 90, 35 px bajo los pies); fuera del combo porque <code>combo_step</code> &gt; <code>COMBO_LENGTH</code>.</li>
+    <li>Rebote al primer impacto: <code>velocity.y = −√(2·gravity_up·bounce_height)</code>; <code>_bouncing</code> evita el corte del salto variable hasta que empieza a caer.</li>
+    <li><code>PesadillaPrueba.receive_hit(DOWN_STEP)</code> suma <code>down_hit_resonance</code>.</li>
+  </ul>
+
+  <h3>Pruebas · <code>tests/test_golpe_abajo.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>En el suelo, abajo + golpe es el golpe 1; en el aire, el golpe hacia abajo</span></li>
+    <li><span class="pass">OK</span><span>Toca la diana una sola vez y no encadena combo</span></li>
+    <li><span class="pass">OK</span><span>Rebota 171 px (180 ±10); soltar el salto no lo corta</span></li>
+    <li><span class="pass">OK</span><span>Suma <code>down_hit_resonance</code> (8)</span></li>
+  </ul>
+  <p class="note">Jugado por Pedro: correcto.</p>
+</section>
+
 <!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
-    <li>Pieza 10 · ataque hacia abajo: aprobado hacerla después de la 09; falta su propuesta.</li>
     <li>HUD definitivo (fase 2): ¿barras de Resonancia debajo de cada personaje y con otro estilo? Vida e hilo seguirían en el HUD, con otro estilo; la tira de la nota es solo para depurar.</li>
     <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
   </ul>
@@ -625,6 +663,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-12-01</td><td>10 · Golpe hacia abajo con rebote; acción <code>move_down</code></td><td class="num">—</td></tr>
       <tr><td class="num">2026-12-01</td><td>09 · Sesión de ajuste; fase 1 cerrada</td><td class="num">9c45193</td></tr>
       <tr><td class="num">2026-11-24</td><td>08 · HUD de depuración; fuera las lecturas y barras provisionales</td><td class="num">88ea6d1</td></tr>
       <tr><td class="num">2026-11-22</td><td>07 · Vida y arroparse (también suspendida en el aire); el picotazo se acerca a 130 px</td><td class="num">aa465f3</td></tr>

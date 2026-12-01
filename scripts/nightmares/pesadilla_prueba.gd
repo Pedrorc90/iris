@@ -36,6 +36,8 @@ extends CharacterBody2D
 @export var peck_deflect_resonance := 25.0
 ## Lo que le llena cada golpe del combo de Iris (golpes 1, 2 y 3).
 @export var hit_resonance: PackedFloat32Array = [8.0, 8.0, 16.0]
+## Resonancia que le suma el golpe hacia abajo de Iris.
+@export var down_hit_resonance := 8.0
 
 @export_group("Remate")
 ## Segundos que duerme tras el remate antes de despertar con la Resonancia a 0.
@@ -173,7 +175,9 @@ func _on_attack_touched(body: Node2D) -> void:
 func receive_hit(step: int) -> void:
 	if state == State.ASLEEP:
 		return
-	if step >= 1 and step <= hit_resonance.size():
+	if step == Iris.DOWN_STEP:
+		resonance.add(down_hit_resonance)
+	elif step >= 1 and step <= hit_resonance.size():
 		resonance.add(hit_resonance[step - 1])
 
 

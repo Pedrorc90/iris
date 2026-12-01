@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta 10 · Golpe hacia abajo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Pieza 10 · Fase 1</span>
+  <h1>Golpe hacia abajo</h1>
+  <span class="status done">Hecha · A-A-A</span>
+  <p class="lead">En el aire, abajo + golpe: la horquilla pincha hacia abajo y, si toca una pesadilla, Iris rebota. Para atacar saltando por encima en vez de solo de frente.</p>
+</header>
+
+<!-- ===== 1 · DECIDIR ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 🔴 · ¿Cómo se pide?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Acción nueva <code>move_down</code> (S / stick abajo) + golpe, solo en el aire. Añade una acción a <code>project.godot</code> y a los controles del diseño</div>
+    <div class="option"><b>B</b> · Sin tecla nueva: todo golpe en el aire va hacia abajo (se pierde el golpe de frente al saltar)</div>
+  </div>
+  <div class="decision">
+    <h3>2 🔴 · ¿Rebota al acertar?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Sí: al tocar una pesadilla sale despedida hacia arriba (<code>bounce_height</code> 180 px) y puede volver a pinchar</div>
+    <div class="option"><b>B</b> · No: golpea y sigue cayendo</div>
+  </div>
+  <div class="decision">
+    <h3>3 🔴 · ¿Llena la Resonancia de la pesadilla?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Sí, con su propio valor (<code>down_hit_resonance</code> 8, como un golpe suelto del combo)</div>
+    <div class="option"><b>B</b> · No: solo sirve para moverse y esquivar por encima</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Saltando, mantén S y pulsa J: la horquilla apunta abajo con el mismo ritmo que un golpe (1 · 1 · 3 fotogramas a 12 fps).</li>
+    <li>Si cae sobre la pesadilla, Iris rebota unos 180 px y puede repetir; en el suelo, S + J es un golpe normal.</li>
+    <li>El golpe hacia abajo no encadena combo ni remata: el remate sigue siendo de frente.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <ul>
+    <li>Rebotar en pinchos u objetos del nivel: solo pesadillas (no hay más cosas golpeables).</li>
+    <li>Golpe hacia arriba.</li>
+    <li>Animación y arte (fase 2): la horquilla gira a una pose fija.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <ol>
+    <li>Abre <code>bosque_prueba.tscn</code> y lánzala con F6.</li>
+    <li>Salta sobre la pesadilla, mantén S y pulsa J al pasar por encima; mira el rebote y la barra de Resonancia en el HUD.</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">aire + abajo + golpe</span><span class="arrow">→</span><span class="step">HitDown activo</span><span class="arrow">→</span><span class="step">toca pesadilla</span><span class="arrow">→</span><span class="step">receive_hit + rebote</span>
+  </div>
+  <ul>
+    <li>Reutiliza las fases del golpe (<code>AttackPhase</code>) con un paso propio <code>DOWN_STEP</code>, fuera del combo: no encadena ni cuenta para el remate.</li>
+    <li>Hitbox nueva <code>Body/Hitboxes/HitDown</code> bajo los pies (máscara capa 3, pesadillas).</li>
+    <li>Rebote: al primer impacto, <code>velocity.y = −√(2·g_subida·bounce_height)</code>; el salto variable no lo corta.</li>
+    <li>La pesadilla recibe <code>DOWN_STEP</code> en <code>receive_hit</code> y suma <code>down_hit_resonance</code>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">project.godot</td><td>Acción <code>move_down</code> (S, stick abajo) · solo con 1A</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/player/iris.gd</td><td>Golpe hacia abajo, rebote y sus <code>@export</code></td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris.tscn</td><td>Hitbox <code>HitDown</code></td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/nightmares/pesadilla_prueba.gd</td><td><code>down_hit_resonance</code> · solo con 3A</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_golpe_abajo.gd</td><td>Prueba de la pieza</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">CLAUDE.md · docs/referencia.html</td><td>Acción nueva en la lista; sección 10</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Valores</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">down_attack_active_frames</td><td class="num">2</td><td>Un fotograma más que el golpe de frente: cayendo es más difícil acertar</td></tr>
+      <tr><td class="mono">bounce_height</td><td class="num">180 px</td><td>Altura del rebote (60 % del salto)</td></tr>
+      <tr><td class="mono">down_hit_resonance</td><td class="num">8</td><td>Lo que llena a la pesadilla</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>En el aire, abajo + golpe activa <code>HitDown</code>; en el suelo sale el golpe 1 del combo</span></li>
+    <li><span class="pass">OK</span><span>Medido: 171 px; al tocar la pesadilla, rebota ~180 px (±10) y le suma <code>down_hit_resonance</code> una sola vez</span></li>
+    <li><span class="pass">OK</span><span>No encadena combo ni lanza remate; las 9 pruebas en verde</span></li>
+    <li><span class="pass">OK</span><span>Tu OK jugando</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Rebotar sin fin encima de la pesadilla puede ser mejor que desviar: si pasa, se ajusta <code>bounce_height</code> o la pesadilla ataca hacia arriba (otra pieza).</li>
+    <li>La pesadilla de prueba es baja: puede costar caer encima sin chocar con su cuerpo.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ===== 5 · BITÁCORA ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <ul>
+    <li>🟢 Solo en el aire; en el suelo abajo + golpe es el golpe normal (no hay agacharse).</li>
+    <li>🟢 <code>HitDown</code>: 110 × 90 px, centrada 35 px bajo los pies; es la cuarta hitbox y <code>DOWN_STEP</code> = 4.</li>
+    <li>🟢 Poses provisionales de la horquilla: 1,2 · 2,6 · 2,4 rad (alzada, pincha, vuelta).</li>
+    <li>🟢 <code>move_down</code>: S, flecha abajo, stick abajo y cruceta abajo.</li>
+    <li>🟢 Rebote medido: 171 px para 180 (los 60 ticks por segundo recortan algo); la prueba acepta ±10.</li>
+    <li>🟡 Un golpe pulsado durante la recuperación del golpe hacia abajo queda en el búfer y sale de frente si ya no mantienes abajo · visto bueno.</li>
+  </ul>
+</section>
+</section>
+
+</main>
+</body>
+</html>

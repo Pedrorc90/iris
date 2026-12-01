@@ -49,7 +49,7 @@ Física a 60 ticks por segundo. Resolución base 1920 × 1080; Iris mide unos 16
 - Todo valor de juego va en `@export` con un comentario `##`, agrupado con `@export_group`, para ajustarlo desde el Inspector.
 - Tipado estático en GDScript (`var x := 1.0`, funciones con tipos de retorno).
 - Capas de física: 1 `mundo`, 2 `iris`, 3 `pesadillas`.
-- Las acciones de entrada ya existen en `project.godot`: `move_left`, `move_right`, `jump`, `attack`, `note`,
+- Las acciones de entrada ya existen en `project.godot`: `move_left`, `move_right`, `move_down`, `jump`, `attack`, `note`,
   `element`, `switch_note`, `wrap`, `interact`. No las renombres.
 
 ## Cómo probar
