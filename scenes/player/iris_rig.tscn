@@ -1,0 +1,490 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/iris/hair_back.svg" id="1_pffti"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/face.svg" id="2_fnkbh"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/fringe.svg" id="3_4ngfg"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/eyes_closed.svg" id="4_bn6ed"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/eyes_open.svg" id="5_v58w3"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/mouth_sleep.svg" id="6_6qm7d"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/mouth_smile.svg" id="7_ql2j0"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/blush.svg" id="8_7qv01"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/hair_clip.svg" id="9_fy3w8"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_ink.svg" id="10_a01bm"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_glass_mix.svg" id="11_2j62c"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_glass_piedra.svg" id="12_ln2xd"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_glass_semilla.svg" id="13_o8jrg"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_glass_rocio.svg" id="14_0tbas"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_glass_pluma.svg" id="15_8h4j0"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/cape_knot.svg" id="16_yqv50"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/patch_piedra.svg" id="17_0cseq"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/patch_semilla.svg" id="18_d6civ"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/patch_rocio.svg" id="19_hyxd1"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/patch_pluma.svg" id="20_hkjxf"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/patch_vacio.svg" id="21_gdfvg"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/arm_back_lower.svg" id="22_gnmkv"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/arm_back_upper.svg" id="23_jogkn"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/fork.svg" id="24_wyo0j"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/arm_front_lower.svg" id="25_1f7k7"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/arm_front_upper.svg" id="26_v36m2"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/gown_ink.svg" id="27_b2kjj"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/gown_glass_mix.svg" id="28_vju7c"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/gown_glass_piedra.svg" id="29_t3yxg"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/gown_glass_semilla.svg" id="30_c0cin"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/gown_glass_rocio.svg" id="31_yij2i"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/gown_glass_pluma.svg" id="32_d3s3u"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/leg_back_shin.svg" id="33_3hiue"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/leg_back_thigh.svg" id="34_kq2aj"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/leg_front_shin.svg" id="35_uw354"]
+[ext_resource type="Texture2D" path="res://assets/art/iris/leg_front_thigh.svg" id="36_aird7"]
+
+[node name="IrisRig" type="Node2D" unique_id=1281759096]
+texture_filter = 4
+
+[node name="Skeleton" type="Skeleton2D" parent="." unique_id=386804497]
+scale = Vector2(0.5, 0.5)
+
+[node name="Hips" type="Bone2D" parent="Skeleton" unique_id=1658171785]
+position = Vector2(0, -92)
+rest = Transform2D(1, 0, 0, 1, 0, -92)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="Torso" type="Bone2D" parent="Skeleton/Hips" unique_id=1449286353]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="Head" type="Bone2D" parent="Skeleton/Hips/Torso" unique_id=1305985538]
+position = Vector2(0, -104)
+rest = Transform2D(1, 0, 0, 1, 0, -104)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="HairBack" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=382625239]
+z_index = 4
+texture = ExtResource("1_pffti")
+centered = false
+offset = Vector2(-82, -126)
+
+[node name="Face" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=1990345378]
+z_index = 5
+texture = ExtResource("2_fnkbh")
+centered = false
+offset = Vector2(-51, -106)
+
+[node name="Fringe" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=1405360175]
+z_index = 7
+texture = ExtResource("3_4ngfg")
+centered = false
+offset = Vector2(-44, -123)
+
+[node name="EyesClosed" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=1649375327]
+z_index = 6
+texture = ExtResource("4_bn6ed")
+centered = false
+offset = Vector2(-6, -62)
+
+[node name="EyesOpen" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=1041722028]
+visible = false
+z_index = 6
+texture = ExtResource("5_v58w3")
+centered = false
+offset = Vector2(-3, -67)
+
+[node name="MouthSleep" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=971509420]
+z_index = 6
+texture = ExtResource("6_6qm7d")
+centered = false
+offset = Vector2(17, -42)
+
+[node name="MouthSmile" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=236485856]
+visible = false
+z_index = 6
+texture = ExtResource("7_ql2j0")
+centered = false
+offset = Vector2(13, -40)
+
+[node name="Blush" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=2012435430]
+z_index = 6
+texture = ExtResource("8_7qv01")
+centered = false
+offset = Vector2(-3, -45)
+
+[node name="HairClip" type="Sprite2D" parent="Skeleton/Hips/Torso/Head" unique_id=632513119]
+visible = false
+z_index = 8
+texture = ExtResource("9_fy3w8")
+centered = false
+offset = Vector2(-39, -107)
+
+[node name="Cape" type="Bone2D" parent="Skeleton/Hips/Torso" unique_id=733039793]
+position = Vector2(-6, -104)
+rest = Transform2D(1, 0, 0, 1, -6, -104)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="CapeInk" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=1082312189]
+position = Vector2(6, 0)
+texture = ExtResource("10_a01bm")
+centered = false
+offset = Vector2(-108, -11)
+
+[node name="CapeGlassMix" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=671986545]
+visible = false
+position = Vector2(6, 0)
+texture = ExtResource("11_2j62c")
+centered = false
+offset = Vector2(-108, -11)
+
+[node name="CapeGlassPiedra" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=1102648733]
+visible = false
+position = Vector2(6, 0)
+texture = ExtResource("12_ln2xd")
+centered = false
+offset = Vector2(-108, -11)
+
+[node name="CapeGlassSemilla" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=1479257061]
+visible = false
+position = Vector2(6, 0)
+texture = ExtResource("13_o8jrg")
+centered = false
+offset = Vector2(-108, -11)
+
+[node name="CapeGlassRocio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=1251594415]
+visible = false
+position = Vector2(6, 0)
+texture = ExtResource("14_0tbas")
+centered = false
+offset = Vector2(-108, -11)
+
+[node name="CapeGlassPluma" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=526861729]
+visible = false
+position = Vector2(6, 0)
+texture = ExtResource("15_8h4j0")
+centered = false
+offset = Vector2(-108, -11)
+
+[node name="CapeKnot" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape" unique_id=2076192039]
+z_index = 8
+position = Vector2(6, 0)
+texture = ExtResource("16_yqv50")
+centered = false
+offset = Vector2(-8, -18)
+
+[node name="PatchSlot1" type="Node2D" parent="Skeleton/Hips/Torso/Cape" unique_id=376408277]
+position = Vector2(-30, 36)
+rotation = -0.20943952
+
+[node name="PatchPiedra" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot1" unique_id=1978019244]
+visible = false
+z_index = 1
+texture = ExtResource("17_0cseq")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSemilla" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot1" unique_id=843614228]
+visible = false
+z_index = 1
+texture = ExtResource("18_d6civ")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchRocio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot1" unique_id=1908304609]
+visible = false
+z_index = 1
+texture = ExtResource("19_hyxd1")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchPluma" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot1" unique_id=978073811]
+visible = false
+z_index = 1
+texture = ExtResource("20_hkjxf")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchVacio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot1" unique_id=1573403512]
+visible = false
+z_index = 1
+texture = ExtResource("21_gdfvg")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSlot2" type="Node2D" parent="Skeleton/Hips/Torso/Cape" unique_id=941549933]
+position = Vector2(-46, 66)
+rotation = 0.13962634
+
+[node name="PatchPiedra" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot2" unique_id=956575261]
+visible = false
+z_index = 1
+texture = ExtResource("17_0cseq")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSemilla" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot2" unique_id=30237033]
+visible = false
+z_index = 1
+texture = ExtResource("18_d6civ")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchRocio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot2" unique_id=1915936296]
+visible = false
+z_index = 1
+texture = ExtResource("19_hyxd1")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchPluma" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot2" unique_id=991242798]
+visible = false
+z_index = 1
+texture = ExtResource("20_hkjxf")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchVacio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot2" unique_id=193411249]
+visible = false
+z_index = 1
+texture = ExtResource("21_gdfvg")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSlot3" type="Node2D" parent="Skeleton/Hips/Torso/Cape" unique_id=459052772]
+position = Vector2(-58, 96)
+rotation = -0.10471976
+
+[node name="PatchPiedra" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot3" unique_id=960234993]
+visible = false
+z_index = 1
+texture = ExtResource("17_0cseq")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSemilla" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot3" unique_id=903740862]
+visible = false
+z_index = 1
+texture = ExtResource("18_d6civ")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchRocio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot3" unique_id=1785255531]
+visible = false
+z_index = 1
+texture = ExtResource("19_hyxd1")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchPluma" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot3" unique_id=1039928425]
+visible = false
+z_index = 1
+texture = ExtResource("20_hkjxf")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchVacio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot3" unique_id=827469843]
+visible = false
+z_index = 1
+texture = ExtResource("21_gdfvg")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSlot4" type="Node2D" parent="Skeleton/Hips/Torso/Cape" unique_id=943553776]
+position = Vector2(-70, 124)
+rotation = 0.17453292
+
+[node name="PatchPiedra" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot4" unique_id=1912623689]
+visible = false
+z_index = 1
+texture = ExtResource("17_0cseq")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchSemilla" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot4" unique_id=940158168]
+visible = false
+z_index = 1
+texture = ExtResource("18_d6civ")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchRocio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot4" unique_id=1199253841]
+visible = false
+z_index = 1
+texture = ExtResource("19_hyxd1")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchPluma" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot4" unique_id=1354230317]
+visible = false
+z_index = 1
+texture = ExtResource("20_hkjxf")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="PatchVacio" type="Sprite2D" parent="Skeleton/Hips/Torso/Cape/PatchSlot4" unique_id=264495351]
+visible = false
+z_index = 1
+texture = ExtResource("21_gdfvg")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="ArmBackUpper" type="Bone2D" parent="Skeleton/Hips/Torso" unique_id=463975926]
+position = Vector2(-12, -92)
+rest = Transform2D(1, 0, 0, 1, -12, -92)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="ArmBackLower" type="Bone2D" parent="Skeleton/Hips/Torso/ArmBackUpper" unique_id=41478494]
+position = Vector2(-14, 42)
+rest = Transform2D(1, 0, 0, 1, -14, 42)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="ArmBackLower" type="Sprite2D" parent="Skeleton/Hips/Torso/ArmBackUpper/ArmBackLower" unique_id=319787193]
+z_index = 1
+texture = ExtResource("22_gnmkv")
+centered = false
+offset = Vector2(-28, -24)
+
+[node name="ArmBackUpper" type="Sprite2D" parent="Skeleton/Hips/Torso/ArmBackUpper" unique_id=1049587451]
+z_index = 1
+texture = ExtResource("23_jogkn")
+centered = false
+offset = Vector2(-39, -25)
+
+[node name="ArmFrontUpper" type="Bone2D" parent="Skeleton/Hips/Torso" unique_id=1266911781]
+position = Vector2(14, -92)
+rest = Transform2D(1, 0, 0, 1, 14, -92)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="ArmFrontLower" type="Bone2D" parent="Skeleton/Hips/Torso/ArmFrontUpper" unique_id=2106229761]
+position = Vector2(28, 36)
+rest = Transform2D(1, 0, 0, 1, 28, 36)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="Fork" type="Bone2D" parent="Skeleton/Hips/Torso/ArmFrontUpper/ArmFrontLower" unique_id=1777190319]
+position = Vector2(26, 32)
+rest = Transform2D(1, 0, 0, 1, 26, 32)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="Fork" type="Sprite2D" parent="Skeleton/Hips/Torso/ArmFrontUpper/ArmFrontLower/Fork" unique_id=693416167]
+z_index = 9
+texture = ExtResource("24_wyo0j")
+centered = false
+offset = Vector2(-34, -242)
+
+[node name="ArmFrontLower" type="Sprite2D" parent="Skeleton/Hips/Torso/ArmFrontUpper/ArmFrontLower" unique_id=947414551]
+z_index = 10
+texture = ExtResource("25_1f7k7")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="ArmFrontUpper" type="Sprite2D" parent="Skeleton/Hips/Torso/ArmFrontUpper" unique_id=1296711568]
+z_index = 10
+texture = ExtResource("26_v36m2")
+centered = false
+offset = Vector2(-25, -25)
+
+[node name="GownInk" type="Sprite2D" parent="Skeleton/Hips/Torso" unique_id=592510039]
+z_index = 3
+texture = ExtResource("27_b2kjj")
+centered = false
+offset = Vector2(-54, -112)
+
+[node name="GownGlassMix" type="Sprite2D" parent="Skeleton/Hips/Torso" unique_id=722459203]
+visible = false
+z_index = 3
+texture = ExtResource("28_vju7c")
+centered = false
+offset = Vector2(-54, -112)
+
+[node name="GownGlassPiedra" type="Sprite2D" parent="Skeleton/Hips/Torso" unique_id=2076520994]
+visible = false
+z_index = 3
+texture = ExtResource("29_t3yxg")
+centered = false
+offset = Vector2(-54, -112)
+
+[node name="GownGlassSemilla" type="Sprite2D" parent="Skeleton/Hips/Torso" unique_id=612378325]
+visible = false
+z_index = 3
+texture = ExtResource("30_c0cin")
+centered = false
+offset = Vector2(-54, -112)
+
+[node name="GownGlassRocio" type="Sprite2D" parent="Skeleton/Hips/Torso" unique_id=710736169]
+visible = false
+z_index = 3
+texture = ExtResource("31_yij2i")
+centered = false
+offset = Vector2(-54, -112)
+
+[node name="GownGlassPluma" type="Sprite2D" parent="Skeleton/Hips/Torso" unique_id=1410065663]
+visible = false
+z_index = 3
+texture = ExtResource("32_d3s3u")
+centered = false
+offset = Vector2(-54, -112)
+
+[node name="LegBackThigh" type="Bone2D" parent="Skeleton/Hips" unique_id=913385904]
+position = Vector2(-10, 0)
+rest = Transform2D(1, 0, 0, 1, -10, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="LegBackShin" type="Bone2D" parent="Skeleton/Hips/LegBackThigh" unique_id=753627015]
+position = Vector2(-2, 46)
+rest = Transform2D(1, 0, 0, 1, -2, 46)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="LegBackShin" type="Sprite2D" parent="Skeleton/Hips/LegBackThigh/LegBackShin" unique_id=1210148387]
+z_index = 2
+texture = ExtResource("33_3hiue")
+centered = false
+offset = Vector2(-24, -18)
+
+[node name="LegBackThigh" type="Sprite2D" parent="Skeleton/Hips/LegBackThigh" unique_id=1198327031]
+z_index = 2
+texture = ExtResource("34_kq2aj")
+centered = false
+offset = Vector2(-26, -24)
+
+[node name="LegFrontThigh" type="Bone2D" parent="Skeleton/Hips" unique_id=1259411659]
+position = Vector2(12, 0)
+rest = Transform2D(1, 0, 0, 1, 12, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="LegFrontShin" type="Bone2D" parent="Skeleton/Hips/LegFrontThigh" unique_id=1383407948]
+position = Vector2(4, 46)
+rest = Transform2D(1, 0, 0, 1, 4, 46)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="LegFrontShin" type="Sprite2D" parent="Skeleton/Hips/LegFrontThigh/LegFrontShin" unique_id=1747612661]
+z_index = 2
+texture = ExtResource("35_uw354")
+centered = false
+offset = Vector2(-20, -20)
+
+[node name="LegFrontThigh" type="Sprite2D" parent="Skeleton/Hips/LegFrontThigh" unique_id=1593813282]
+z_index = 2
+texture = ExtResource("36_aird7")
+centered = false
+offset = Vector2(-24, -24)

@@ -35,6 +35,7 @@
     <a href="#hud"><span class="nav-num">08</span>HUD de depuración</a>
     <a href="#ajuste"><span class="nav-num">09</span>Sesión de ajuste</a>
     <a href="#golpe-abajo"><span class="nav-num">10</span>Golpe hacia abajo</a>
+    <a href="#f2-rig"><span class="nav-num">F2·1</span>Rig de Iris</a>
     <span class="nav-group">Archivo</span>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
@@ -48,6 +49,7 @@
         <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · hecha</a>
         <a href="propuestas/09_ajuste.html"><span class="nav-num">09</span>Sesión de ajuste · hecha</a>
         <a href="propuestas/10_golpe_abajo.html"><span class="nav-num">10</span>Golpe hacia abajo · hecha</a>
+        <a href="propuestas/f2_01_rig_iris.html"><span class="nav-num">F2·1</span>Rig de Iris · hecha</a>
       </div>
     </details>
     <a href="#historial">Historial</a>
@@ -61,8 +63,8 @@
   <span class="eyebrow">Última sesión · 2026-12-01</span>
   <h2>Retomar aquí</h2>
   <ul>
-    <li><strong>Siguiente paso:</strong> fase 1 cerrada con la pieza 10; decidir con Pedro el arranque de la fase 2.</li>
-    <li><strong>A medias:</strong> nada; la 10 está hecha y commiteada.</li>
+    <li><strong>Siguiente paso:</strong> Fase 2, tarea 2 (animaciones): escribir su propuesta <code>f2_02</code>.</li>
+    <li><strong>A medias:</strong> nada; la tarea 1 está hecha y commiteada.</li>
     <li><strong>Archivos en juego:</strong> ninguno.</li>
   </ul>
   <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
@@ -84,6 +86,17 @@
     <li><span class="pass">HECHO</span><span>08 · HUD de depuración</span></li>
     <li><span class="pass">HECHO</span><span>09 · Sesión de ajuste · fase 1 cerrada</span></li>
     <li><span class="pass">HECHO</span><span>10 · Golpe hacia abajo (extra, tras la 09)</span></li>
+  </ul>
+  <h3>Fase 2 · Prueba de estilo (<code>docs/fase2.md</code>)</h3>
+  <ul class="checks">
+    <li><span class="pass">HECHO</span><span>1 · Rig de Iris</span></li>
+    <li><span class="todo">—</span><span>2 · Animaciones</span></li>
+    <li><span class="todo">—</span><span>3 · Vigilia y sueño</span></li>
+    <li><span class="todo">—</span><span>4 · Shader de tinta</span></li>
+    <li><span class="todo">—</span><span>5 · Shader de vidrio y transición</span></li>
+    <li><span class="todo">—</span><span>6 · Sala de muestra</span></li>
+    <li><span class="todo">—</span><span>7 · Rendimiento</span></li>
+    <li><span class="todo">—</span><span>8 · Revisión con Pedro</span></li>
   </ul>
 </section>
 
@@ -641,6 +654,41 @@
   <p class="note">Jugado por Pedro: correcto.</p>
 </section>
 
+<section id="f2-rig" class="piece" data-view>
+  <span class="eyebrow">Fase 2 · Tarea 1 · <a href="propuestas/f2_01_rig_iris.html">propuesta</a></span>
+  <h2>Rig de Iris</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se ve</h3>
+  <p>Iris en vigilia como en <code>docs/referencias/iris_piezas.png</code>: capa y camisón de tinta, ojos cerrados, boca dormida y el diapasón en la mano; unos 165 px con los pies en el suelo. Va rígida hasta la tarea 2: corre, salta y se gira, pero no mueve brazos ni piernas, y los golpes solo se ven en el HUD.</p>
+
+  <h3>Valores</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Skeleton2D.scale</td><td class="num">0,5</td><td>Piezas dibujadas al doble</td></tr>
+      <tr><td class="mono">IrisRig.texture_filter</td><td>lineal con mipmaps</td><td>Reducir los SVG sin dientes de sierra (mipmaps activados en sus <code>.import</code>)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li><code>tools/build_iris_rig.gd</code> genera <code>scenes/player/iris_rig.tscn</code> desde <code>assets/art/iris/iris_rig.json</code>; si cambian las piezas, se vuelve a ejecutar, no se edita a mano.</li>
+    <li>13 <code>Bone2D</code> con su <code>rest</code> relativo al padre. Cada pieza es un <code>Sprite2D</code> (<code>centered = false</code>) en el hueso de su <code>pivot</code>, colocada en el pivote y con el <code>offset</code> desde ahí; capa, vidrios de capa y nudo en el hueso <code>cape</code>.</li>
+    <li>Orden de dibujo con <code>z_index</code> relativo = <code>z</code> del JSON. Remiendos: 4 <code>PatchSlotN</code> en <code>cape</code> con las 5 variantes ocultas.</li>
+    <li>Instanciado como <code>Body/Rig</code>: hereda el giro y el parpadeo. <code>Body/Cape</code> y <code>Body/ForkPivot</code> siguen, ocultas, porque las usa <code>iris.gd</code>.</li>
+  </ul>
+
+  <h3>Pruebas · <code>tests/test_rig.gd</code></h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>13 huesos con la jerarquía del JSON; escala 0,5</span></li>
+    <li><span class="pass">OK</span><span>Vigilia visible; sueño y remiendos ocultos; capa en <code>Cape</code>, diapasón en la mano</span></li>
+    <li><span class="pass">OK</span><span>Cada pieza cae en su <code>viewBox</code> (±0,5 px)</span></li>
+    <li><span class="pass">OK</span><span>171 px con márgenes; colisión sin cambios; se gira con <code>facing</code></span></li>
+  </ul>
+  <p class="note">Jugado por Pedro: correcto.</p>
+</section>
+
 <!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
@@ -663,6 +711,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-12-01</td><td>F2·1 · Rig de Iris desde <code>iris_rig.json</code>; material de la Fase 2 en <code>assets/art/</code></td><td class="num">—</td></tr>
       <tr><td class="num">2026-12-01</td><td>10 · Golpe hacia abajo con rebote; acción <code>move_down</code></td><td class="num">92e6754</td></tr>
       <tr><td class="num">2026-12-01</td><td>09 · Sesión de ajuste; fase 1 cerrada</td><td class="num">9c45193</td></tr>
       <tr><td class="num">2026-11-24</td><td>08 · HUD de depuración; fuera las lecturas y barras provisionales</td><td class="num">88ea6d1</td></tr>

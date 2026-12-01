@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta F2-01 · Rig de Iris</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Tarea 1 · Fase 2</span>
+  <h1>Rig de Iris</h1>
+  <span class="status done">Hecha · A-A</span>
+  <p class="lead">Iris deja de ser formas planas: un <code>Skeleton2D</code> con sus 13 huesos y las piezas SVG, en vigilia y quieta en reposo. La colisión y <code>iris.gd</code> no cambian.</p>
+</header>
+
+<!-- ===== 1 · DECIDIR ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 🔴 · ¿De qué hueso cuelga la capa?</h3>
+    <p><code>iris_rig.json</code> pone la capa y el nudo en <code>torso</code>, pero hay un hueso <code>cape</code> que ninguna pieza usa.</p>
+    <div class="option rec"><b>A</b> (recomendada) · Capa en el hueso <code>cape</code> (nudo y remiendos con ella): en la tarea 2 podrá ondear al correr y saltar sin mover el cuerpo</div>
+    <div class="option"><b>B</b> · Como dice el JSON, en <code>torso</code>: la capa va rígida con el cuerpo</div>
+  </div>
+  <div class="decision">
+    <h3>2 🔴 · ¿Qué pasa con la Iris provisional mientras no hay animaciones?</h3>
+    <p><code>iris.gd</code> mueve la horquilla provisional en cada golpe y tiñe la capa al arroparse. Sin tocar <code>iris.gd</code>, eso no puede pasar al rig hasta la tarea 2.</p>
+    <div class="option rec"><b>A</b> (recomendada) · Borro las formas sin uso y oculto <code>Cape</code> y <code>ForkPivot</code> (las usa <code>iris.gd</code>). Hasta la tarea 2 Iris no se mueve al golpear; el golpe se ve en el HUD</div>
+    <div class="option"><b>B</b> · Dejo visible la horquilla provisional encima del rig, para seguir viendo los golpes (dos horquillas hasta la tarea 2)</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Iris se ve como en <code>docs/referencias/iris_piezas.png</code> (la de la izquierda, en vigilia): capa y camisón de tinta, ojos cerrados, boca dormida y el diapasón en la mano.</li>
+    <li>Mide unos 165 px, con los pies en el mismo suelo; se gira al cambiar de dirección.</li>
+    <li>Va rígida: corre y salta sin mover brazos ni piernas (eso es la tarea 2). Parpadea al recibir un golpe, como ahora.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <ul>
+    <li>Animaciones (tarea 2), piezas de sueño y paletas (tarea 3), shaders (tareas 4 y 5).</li>
+    <li>Remiendos de la capa: se crean ocultos; cuáles se ven depende de las notas (tarea 3).</li>
+    <li>Pesadilla y sala: siguen como están.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <ol>
+    <li>Abre <code>bosque_prueba.tscn</code> y lánzala con F6; compara a Iris quieta con la referencia.</li>
+    <li>En el editor, abre <code>scenes/player/iris_rig.tscn</code>: girando un hueso en el Inspector, las piezas lo siguen por su articulación.</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">iris_rig.json</span><span class="arrow">→</span><span class="step">tools/build_iris_rig.gd</span><span class="arrow">→</span><span class="step">iris_rig.tscn</span><span class="arrow">→</span><span class="step">instancia en Body</span>
+  </div>
+  <ol>
+    <li>Un script de herramienta lee el JSON y guarda <code>scenes/player/iris_rig.tscn</code>: si cambian las piezas, se vuelve a generar en vez de editarlo a mano.</li>
+    <li>Cada <code>Bone2D</code> en su <code>rest</code> relativo al padre; el <code>Skeleton2D</code> a escala 0,5 y con el origen en el suelo entre los pies.</li>
+    <li>Cada pieza es un <code>Sprite2D</code> (<code>centered = false</code>) hijo del hueso que está en su <code>pivot</code>; se coloca en el pivote y el <code>offset</code> cuenta desde ahí. Así el brazo gira por el hombro y el diapasón por la mano.</li>
+    <li>Orden de dibujo con <code>z_index</code> = <code>z</code> del JSON, relativo a Iris.</li>
+    <li>Las piezas de vigilia, visibles; las de sueño y los remiendos, ocultos.</li>
+    <li><code>iris_rig.tscn</code> se instancia como <code>Body/Rig</code>: hereda el giro (<code>Body.scale.x</code>) y el parpadeo de <code>Body</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tools/build_iris_rig.gd</td><td>Genera el rig desde el JSON</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scenes/player/iris_rig.tscn</td><td>Skeleton2D, huesos y piezas</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris.tscn</td><td>Rig dentro de <code>Body</code>; fuera las formas provisionales (según 2)</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_rig.gd</td><td>Prueba de la tarea</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">assets/art/**</td><td>El material que has copiado, con sus <code>.import</code></td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Sección de la tarea al cerrarla</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Valores</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Skeleton2D.scale</td><td class="num">0,5</td><td>Las piezas están dibujadas al doble</td></tr>
+      <tr><td class="mono">Importación de los SVG</td><td class="num">escala 1, filtro lineal con mipmaps</td><td>Se reducen a la mitad sin dientes de sierra</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>13 huesos con la jerarquía del JSON; cada pieza de vigilia visible en su hueso, las de sueño ocultas</span></li>
+    <li><span class="pass">OK</span><span>Iris mide 171 px con márgenes (165 ±10); cada pieza en su <code>viewBox</code>; se gira con <code>facing</code></span></li>
+    <li><span class="pass">OK</span><span>Colisión, <code>iris.gd</code> y las 9 pruebas de la Fase 1 sin cambios y en verde</span></li>
+    <li><span class="pass">OK</span><span>Tu OK al verla frente a <code>iris_piezas.png</code></span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Los vidrios de la capa y el camisón usan <code>clipPath</code>, que el importador de SVG de Godot podría no admitir. No afecta a esta tarea (son de sueño), pero lo compruebo al importarlos y te aviso.</li>
+    <li>Si las articulaciones no casan al girar (brazo despegado del hombro), el fallo está en el <code>pivot</code> del JSON: lo anoto y lo vemos antes de animar.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ===== 5 · BITÁCORA ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <ul>
+    <li>🟡 Propuestas de la Fase 2 numeradas <code>f2_NN</code> para no chocar con las 01-10 de la Fase 1 · visto bueno.</li>
+    <li>🟢 «Fase actual» de <code>CLAUDE.md</code> apunta a la Fase 2; la tabla de valores pasa a «Valores ajustados en la Fase 1» con los de ahora.</li>
+    <li>🟢 Cada pieza va en el hueso de su <code>pivot</code> y el <code>offset</code> cuenta desde el pivote: así cae justo en el <code>viewBox</code> de su SVG, que está en coordenadas del rig (lo comprueba la prueba).</li>
+    <li>🟢 Mipmaps activados en los 36 <code>.svg.import</code>; el filtro lineal con mipmaps va en el nodo raíz del rig y lo heredan las piezas.</li>
+    <li>🟡 El orden de dibujo usa <code>z_index</code> 0-10 relativo: Iris se dibuja siempre por encima de la pesadilla de prueba · visto bueno.</li>
+    <li>🟢 Borradas <code>LegBack</code>, <code>LegFront</code>, <code>Gown</code>, <code>Hair</code>, <code>Face</code>, <code>Fringe</code> y <code>Arm</code>; <code>Cape</code> y <code>ForkPivot</code>, ocultas (2A).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cambios tras aprobar</h2>
+  <ul>
+    <li>Criterio «pies en el origen (±4 px)»: los SVG traen margen transparente (la espinilla llega a y = 20 del rig y el pie dibujado acaba en ≈ 5,5), así que la caja de las piezas no sirve. Se sustituye por «cada pieza cae en su <code>viewBox</code>» y la captura frente a la referencia.</li>
+  </ul>
+</section>
+</section>
+
+</main>
+</body>
+</html>
