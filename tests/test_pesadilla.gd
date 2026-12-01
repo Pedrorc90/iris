@@ -68,6 +68,11 @@ func _run() -> void:
 		received.clear()
 		pesadilla.start_attack(which)
 		var start := Engine.get_physics_frames()
+		await _until(func() -> bool: return pesadilla.is_cueing(), 60)
+		var cue_ticks := Engine.get_physics_frames() - start
+		var cue_lead := _secs(windup) - cue_ticks
+		_check(absi(cue_lead - _secs(pesadilla.cue_time)) <= 2 and pesadilla.get_node("Fill").color == PesadillaPrueba.CUE_COLOR,
+				"el %s destella en verde %.2f s antes de golpear (%d ticks)" % [name, pesadilla.cue_time, cue_lead])
 		await _until(func() -> bool: return pesadilla.state == PesadillaPrueba.State.REST, 60)
 		var ticks := received[0] - start if received.size() > 0 else -1
 		_check(received.size() == 1 and absi(ticks - _secs(windup)) <= 2, "el %s golpea al acabar su aviso de %.2f s (%d ticks)" % [name, windup, ticks])

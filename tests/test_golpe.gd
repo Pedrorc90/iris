@@ -90,7 +90,7 @@ func _run() -> void:
 	Input.action_press("move_right")
 	await _frames(40)
 	await _tap("attack")
-	await _frames(8)
+	await _frames(12)
 	var slow := iris.run_speed * iris.attack_move_factor
 	_check(absf(iris.velocity.x - slow) < 1.0, "golpeando en el suelo va a %.0f px/s (%.0f)" % [slow, iris.velocity.x])
 	Input.action_release("move_right")

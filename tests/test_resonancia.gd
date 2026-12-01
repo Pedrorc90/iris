@@ -76,8 +76,14 @@ func _test_deflects(scene: Node, iris: Iris, pesadilla: PesadillaPrueba) -> void
 	iris.global_position = pesadilla.global_position + Vector2(-110, -10)
 	await _frames(5)
 	var perfect := func() -> bool: return iris.note_phase == Iris.NotePhase.PERFECT
-	var attacks := [PesadillaPrueba.Attack.PECK, PesadillaPrueba.Attack.PECK, PesadillaPrueba.Attack.CLAW]
-	var expected := [40.0, 80.0, 100.0]
+	# Picotazos desviados hasta llenarla, leídos de los @export.
+	var max_value := pesadilla.resonance.max_value
+	var pecks := ceili(max_value / pesadilla.peck_deflect_resonance)
+	var attacks := []
+	var expected := []
+	for i in pecks:
+		attacks.append(PesadillaPrueba.Attack.PECK)
+		expected.append(minf((i + 1) * pesadilla.peck_deflect_resonance, max_value))
 	for i in attacks.size():
 		Input.action_press("note")
 		await _until(perfect)
@@ -89,7 +95,7 @@ func _test_deflects(scene: Node, iris: Iris, pesadilla: PesadillaPrueba) -> void
 		_check(is_equal_approx(pesadilla.resonance.value, expected[i]), "desvío %d suma lo de su ataque (%.0f)" % [i + 1, pesadilla.resonance.value])
 		Input.action_release("note")
 		await _frames(3)
-	_check(pesadilla.resonance.is_unsettled(), "2 picotazos y 1 zarpazo desviados la dejan Desvelada (%.0f)" % pesadilla.resonance.value)
+	_check(pesadilla.resonance.is_unsettled(), "%d picotazos desviados la dejan Desvelada (%.0f)" % [pecks, pesadilla.resonance.value])
 	_check(iris.resonance.value == 0.0, "desviar no llena la Resonancia de Iris")
 
 	var attacked := [false]

@@ -110,6 +110,8 @@ position_smoothing_speed = 6.0
 [node name="Resonance" type="Node2D" parent="."]
 position = Vector2(0, -200)
 script = ExtResource("2_resonance")
+drain_delay = 2.0
+drain_rate = 15.0
 
 [node name="FinisherReach" type="Area2D" parent="Body"]
 collision_layer = 0

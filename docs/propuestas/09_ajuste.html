@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta 09 · Sesión de ajuste</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Pieza 09 · Fase 1</span>
+  <h1>Sesión de ajuste</h1>
+  <span class="status done">Hecha · A-A-A</span>
+  <p class="lead">Jugar bloque a bloque y dejar los valores donde pelear con cajas ya divierte: es el cierre de la fase 1.</p>
+</header>
+
+<!-- ===== 1 · DECIDIR ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 🔴 · ¿Cómo se ajusta cada valor?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Tú juegas desde el editor y cambias los valores en vivo en el Inspector remoto (pestaña «Remoto» del árbol de escena); al cerrar cada bloque me dices los que te gustan y yo los paso a los scripts</div>
+    <div class="option"><b>B</b> · Tú me describes la sensación («salta poco», «la ventana es dura») y yo cambio los valores por rondas; tú relanzas y vuelves a jugar</div>
+  </div>
+  <div class="decision">
+    <h3>2 🔴 · ¿Castigo por machacar la nota (anti-spam)?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Juegas primero sin él; si machacar resulta mejor que acertar, abrimos una pieza aparte con su propuesta</div>
+    <div class="option"><b>B</b> · Lo meto ya en esta sesión: tras soltar la nota, 0,25 s sin poder volver a pulsarla (ajustable)</div>
+  </div>
+  <div class="decision">
+    <h3>3 🔴 · ¿Atacar con la nota mantenida?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Como ahora (con la nota mantenida no se golpea); lo juzgas en el bloque 3 y, si molesta, se cambia allí mismo</div>
+    <div class="option"><b>B</b> · Pulsar el golpe suelta la guardia y golpea, desde ya</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Nada nuevo en pantalla: los mismos controles y el mismo HUD, pero con los valores que tú elijas.</li>
+    <li>En la referencia, cada valor cambiado con su «antes → ahora».</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Bloques de la sesión</h2>
+  <!-- Un bloque cada vez; se cierra con tu OK antes de pasar al siguiente. -->
+  <div class="table-wrap"><table>
+    <thead><tr><th>Bloque</th><th>Qué mirar</th><th>Valores principales (actual)</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Correr y saltar</td><td>¿Arranca y frena con peso? ¿El salto corto y el largo se distinguen? ¿Perdona en los bordes?</td><td class="mono">run_speed 420 · acceleration 3200 · deceleration 3600 · jump_height 210 · time_to_peak 0,38 · time_to_fall 0,30 · jump_cut 0,45 · coyote 0,10 · buffer 0,12</td></tr>
+      <tr><td>2 · Golpe</td><td>¿El combo responde al instante? ¿Se encadena sin machacar?</td><td class="mono">windup 1 · active 1 · recovery 3 (a 12 fps) · attack_buffer 0,15 · attack_move_factor 0,2</td></tr>
+      <tr><td>3 · Nota y pesadilla</td><td>¿Se lee el aviso de cada ataque? ¿La ventana es justa pero alcanzable? ¿El bloqueo se nota?</td><td class="mono">note_perfect_ticks 6 · guard_move_factor 0,35 · block_push_speed 480 · claw 0,6 + 0,1 · peck 0,25 + 0,08 · rest_time 0,8 · claw_weight 0,6</td></tr>
+      <tr><td>4 · Resonancia y remate</td><td>¿Cuántos desvíos hasta Desvelarla? ¿Da tiempo a rematar? ¿Bloquear demasiado castiga lo justo?</td><td class="mono">desvío 25 · 40 · golpes 8 · 8 · 16 · Desvelada 2,0 s · block_resonance 25 · vaciado 1,5 s + 25/s</td></tr>
+      <tr><td>5 · Vida y arroparse</td><td>¿5 golpes es mucho o poco? ¿Arroparse es un riesgo que compensa?</td><td class="mono">max_health 5 · hurt_invulnerable_time 0,6 · wrap_time 1,0 · hilo 1 por pesadilla, máx. 3</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <ul>
+    <li>Arte, animación, sonido y el estilo definitivo del HUD (fase 2).</li>
+    <li>Mecánicas nuevas: si hace falta una, va a su propia propuesta.</li>
+    <li>Pesadillas nuevas o cambios en el nivel de prueba.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <ol>
+    <li>Abre <code>bosque_prueba.tscn</code> y lánzala con F6.</li>
+    <li>Con 1A: en el editor, árbol de escena → «Remoto» → <code>Iris</code> o <code>PesadillaPrueba</code>, y cambia el valor en el Inspector mientras juegas.</li>
+    <li>Apunta los que te gusten; los cambios en vivo se pierden al cerrar el juego.</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">juegas un bloque</span><span class="arrow">→</span><span class="step">valores elegidos</span><span class="arrow">→</span><span class="step">valores por defecto en el script</span><span class="arrow">→</span><span class="step">8 pruebas</span><span class="arrow">→</span><span class="step">tu OK</span>
+  </div>
+  <ul>
+    <li>Cada valor elegido cambia el valor por defecto del <code>@export</code> en su script, no un valor sobrescrito en la escena: así hay una sola fuente.</li>
+    <li>Si una prueba depende de un número que cambia, la ajusto para que lo lea del <code>@export</code> en vez de llevarlo escrito.</li>
+    <li>Un commit al cerrar la sesión, con todos los bloques.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/player/iris.gd</td><td>Valores por defecto de carrera, salto, golpe, nota, vida y arroparse</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scripts/nightmares/pesadilla_prueba.gd</td><td>Tiempos de ataque, distancias y Resonancia de la pesadilla</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">tests/*.gd</td><td>Solo si alguna lleva un valor escrito que cambia</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Tablas de valores con «antes → ahora»; fase 1 cerrada</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Tu OK en los 5 bloques (bloques 2 y 5 sin cambios)</span></li>
+    <li><span class="pass">OK</span><span>Las 8 pruebas en verde con los valores nuevos</span></li>
+    <li><span class="pass">OK</span><span>Cada valor cambiado aparece en la referencia con su «antes → ahora» (sección 09 y tablas de cada pieza)</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Tocar un valor afecta a otros bloques (más velocidad cambia las distancias de la pesadilla): si pasa, vuelves un momento al bloque afectado.</li>
+    <li>Valores muy bajos pueden romper pruebas que dependen de la duración (p. ej. Desvelada más corta que un remate): eso es un aviso real, no un fallo de la prueba.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ===== 5 · BITÁCORA ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <ul>
+    <li>🟢 Orden de los bloques: de lo que más se usa (moverse) a lo que depende de todo lo demás (vida).</li>
+    <li>🟡 Bloque 1 (Pedro: run_speed 480, jump_height 300, jump_cut 0,55, coyote_time 0,11): para un salto amplio y tranquilo, acceleration 2400, deceleration 3000, time_to_peak 0,45, time_to_fall 0,38, max_fall_speed 1600 · visto bueno.</li>
+    <li>🟢 Quitado el <code>run_speed</code> que <code>bosque_prueba.tscn</code> sobrescribía: una sola fuente, el script.</li>
+    <li>🟢 <code>test_golpe</code> y <code>test_nota</code> esperaban un número fijo de fotogramas; con la aceleración más suave, ahora esperan a la velocidad.</li>
+    <li>Bloque 2: sin cambios.</li>
+    <li>Bloque 5: sin cambios. Decisión 2: Pedro dio OK a todo sin pedir castigo anti-spam; no se abre pieza.</li>
+    <li>🟡 Bloque 3: picotazo demasiado rápido para reaccionar (Pedro); peck_windup 0,25 → 0,38 · visto bueno. Decisión 3 confirmada jugando: con la nota mantenida no se golpea.</li>
+    <li>🟡 Bloque 3 (Pedro): señal en verde, cue_time 0,2 → 0,3 (estaba sobrescrito en la escena; pasado al script) · visto bueno.</li>
+    <li>🟡 Bloque 3 (Pedro): note_perfect_ticks 6 → 9 (150 ms) · visto bueno.</li>
+    <li>🟡 Bloque 4 (Pedro: 4-5 desvíos para Desvelarla): peck_deflect_resonance 40 → 25, claw_deflect_resonance 25 → 20 · visto bueno.</li>
+    <li>🟡 Bloque 4 (Pedro): Desvelada 2,0 → 3,0 s, para llegar desde lejos con varias pesadillas · visto bueno.</li>
+    <li>🟡 Bloque 4 (Pedro: la barra de Iris baja tan rápido que bloquear no castiga): Resonancia de Iris, drain_delay 1,0 → 2,0 s y drain_rate 40 → 15/s, en <code>iris.tscn</code> · visto bueno.</li>
+    <li>🟢 <code>test_resonancia</code> calcula los desvíos que llenan la barra a partir de los <code>@export</code> en vez de llevarlos escritos.</li>
+    <li>🟢 La señal ocupa los últimos <code>cue_time</code> del aviso en vez de alargarlo: el tiempo total de cada ataque no cambia.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cambios tras aprobar</h2>
+  <ul>
+    <li>Pedro, bloque 3: el desvío se adivina (pronto o tarde) porque el aviso se llena lineal hasta el impacto. Se añade una señal fija: la caja llena destella en verde (el fondo es blanco y el cuerpo, negro) <code>cue_time</code> (0,2 s) antes de golpear, igual en los dos ataques. El ataque hacia abajo queda como pieza 10.</li>
+  </ul>
+</section>
+</section>
+
+</main>
+</body>
+</html>

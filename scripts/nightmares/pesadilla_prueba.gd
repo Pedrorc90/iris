@@ -21,17 +21,19 @@ extends CharacterBody2D
 ## Golpe del zarpazo (s).
 @export var claw_active := 0.1
 ## Aviso del picotazo antes de golpear (s).
-@export var peck_windup := 0.25
+@export var peck_windup := 0.38
 ## Golpe del picotazo (s).
 @export var peck_active := 0.08
 ## Probabilidad de elegir zarpazo; el resto, picotazo.
 @export_range(0.0, 1.0) var claw_weight := 0.6
+## Señal de «ya»: los últimos segundos del aviso, con el cuerpo lleno y en verde. Igual en los dos ataques.
+@export var cue_time := 0.3
 
 @export_group("Resonancia")
 ## Lo que le llena desviar un zarpazo.
-@export var claw_deflect_resonance := 25.0
+@export var claw_deflect_resonance := 20.0
 ## Lo que le llena desviar un picotazo.
-@export var peck_deflect_resonance := 40.0
+@export var peck_deflect_resonance := 25.0
 ## Lo que le llena cada golpe del combo de Iris (golpes 1, 2 y 3).
 @export var hit_resonance: PackedFloat32Array = [8.0, 8.0, 16.0]
 
@@ -44,6 +46,7 @@ enum Attack { CLAW, PECK }
 
 const CLAW_COLOR := Color(0.478, 0.271, 0.659, 1)
 const PECK_COLOR := Color(0.9, 0.45, 0.15, 1)
+const CUE_COLOR := Color(0.2, 0.85, 0.35, 1)
 const ACTIVE_COLOR := Color(0.85, 0.2, 0.2, 1)
 const UNSETTLED_COLOR := Color(0.95, 0.72, 0.18, 1)
 const SLEEP_COLOR := Color(0.42, 0.5, 0.62, 1)
@@ -174,6 +177,11 @@ func receive_hit(step: int) -> void:
 		resonance.add(hit_resonance[step - 1])
 
 
+## True durante la señal: el tramo final del aviso, justo antes de golpear.
+func is_cueing() -> bool:
+	return state == State.WINDUP and _state_left <= cue_time
+
+
 func is_asleep() -> bool:
 	return state == State.ASLEEP
 
@@ -214,8 +222,11 @@ func _update_fill() -> void:
 	match state:
 		State.WINDUP:
 			var windup := claw_windup if attack == Attack.CLAW else peck_windup
-			amount = clampf(1.0 - _state_left / windup, 0.0, 1.0)
+			var fill_time := maxf(windup - cue_time, 0.001)
+			amount = clampf((windup - _state_left) / fill_time, 0.0, 1.0)
 			color = CLAW_COLOR if attack == Attack.CLAW else PECK_COLOR
+			if is_cueing():
+				color = CUE_COLOR
 		State.ACTIVE:
 			amount = 1.0
 			color = ACTIVE_COLOR

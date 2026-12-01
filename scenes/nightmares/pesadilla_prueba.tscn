@@ -58,4 +58,4 @@ position = Vector2(0, -215)
 script = ExtResource("2_resonance")
 drain_delay = 1.5
 drain_rate = 25.0
-unsettled_time = 2.0
+unsettled_time = 3.0

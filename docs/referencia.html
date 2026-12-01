@@ -33,6 +33,7 @@
     <a href="#pesadilla"><span class="nav-num">06</span>Pesadilla de prueba</a>
     <a href="#vida"><span class="nav-num">07</span>Vida y arroparse</a>
     <a href="#hud"><span class="nav-num">08</span>HUD de depuración</a>
+    <a href="#ajuste"><span class="nav-num">09</span>Sesión de ajuste</a>
     <span class="nav-group">Archivo</span>
     <!-- Las propuestas se abren dentro de la referencia (#propuesta/NN_pieza); sin JS, como página normal. -->
     <details class="nav-fold">
@@ -44,6 +45,7 @@
         <a href="propuestas/06_pesadilla.html"><span class="nav-num">06</span>Pesadilla · hecha</a>
         <a href="propuestas/07_vida.html"><span class="nav-num">07</span>Vida y arroparse · hecha</a>
         <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · hecha</a>
+        <a href="propuestas/09_ajuste.html"><span class="nav-num">09</span>Sesión de ajuste · hecha</a>
       </div>
     </details>
     <a href="#historial">Historial</a>
@@ -54,12 +56,12 @@
 <!-- ===================================================================== -->
 <!-- Lo reescribe /wrap al cerrar cada sesión. Es la primera vista al abrir el archivo. -->
 <section id="retomar" data-view>
-  <span class="eyebrow">Última sesión · 2026-11-23</span>
+  <span class="eyebrow">Última sesión · 2026-12-01</span>
   <h2>Retomar aquí</h2>
   <ul>
-    <li><strong>Siguiente paso:</strong> Pedro juega el HUD 08 (golpe, arroparse, desvío pronto/tarde, nota mantenida, F3); con su OK, sección 08 en la referencia, propuesta a «Hecha» y commit.</li>
-    <li><strong>A medias:</strong> pieza 08 implementada y con las 8 pruebas en verde, sin jugar ni commitear.</li>
-    <li><strong>Archivos en juego:</strong> <code>scripts/ui/hud_depuracion.gd</code>, <code>scenes/ui/hud_depuracion.tscn</code>, <code>tests/test_hud.gd</code>, <code>docs/propuestas/08_hud.html</code>.</li>
+    <li><strong>Siguiente paso:</strong> fase 1 cerrada; escribir la propuesta de la pieza 10 (ataque hacia abajo).</li>
+    <li><strong>A medias:</strong> nada; la 09 está hecha y commiteada.</li>
+    <li><strong>Archivos en juego:</strong> <code>docs/propuestas/10_*.html</code> (por crear).</li>
   </ul>
   <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
 </section>
@@ -78,7 +80,7 @@
     <li><span class="pass">HECHO</span><span>06 · Pesadilla de prueba</span></li>
     <li><span class="pass">HECHO</span><span>07 · Vida y arroparse</span></li>
     <li><span class="pass">HECHO</span><span>08 · HUD de depuración</span></li>
-    <li><span class="todo">—</span><span>09 · Sesión de ajuste</span></li>
+    <li><span class="pass">HECHO</span><span>09 · Sesión de ajuste · fase 1 cerrada</span></li>
   </ul>
 </section>
 
@@ -157,23 +159,23 @@
   <span class="status done">Hecha</span>
 
   <h3>Cómo se siente</h3>
-  <p>Iris acelera hasta 420 px/s en unas 0,13 s y frena algo más rápido de lo que arranca. En el aire conserva el 80 % del control. El salto sube 210 px en 0,38 s y cae en 0,30 s: cae más rápido de lo que sube, para que pese. Si sueltas el botón subiendo, el salto se corta. Hay margen para saltar justo después de dejar un borde (coyote) y para pulsar salto un poco antes de aterrizar (buffer).</p>
+  <p>Iris acelera hasta 480 px/s en unas 0,2 s y frena algo más rápido de lo que arranca. En el aire conserva el 80 % del control. El salto sube 300 px en 0,45 s y cae en 0,38 s: cae más rápido de lo que sube, para que pese. Si sueltas el botón subiendo, el salto se corta. Hay margen para saltar justo después de dejar un borde (coyote) y para pulsar salto un poco antes de aterrizar (buffer).</p>
 
   <h3>Valores · grupos «Carrera» y «Salto»</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
     <tbody>
-      <tr><td class="mono">run_speed</td><td class="num">420 px/s</td><td>Velocidad máxima</td></tr>
-      <tr><td class="mono">acceleration</td><td class="num">3200 px/s²</td><td>Arranque</td></tr>
-      <tr><td class="mono">deceleration</td><td class="num">3600 px/s²</td><td>Frenada al soltar</td></tr>
+      <tr><td class="mono">run_speed</td><td class="num">420 → 480 px/s</td><td>Velocidad máxima</td></tr>
+      <tr><td class="mono">acceleration</td><td class="num">3200 → 2400 px/s²</td><td>Arranque</td></tr>
+      <tr><td class="mono">deceleration</td><td class="num">3600 → 3000 px/s²</td><td>Frenada al soltar</td></tr>
       <tr><td class="mono">air_control</td><td class="num">0,8</td><td>Fracción de control en el aire</td></tr>
-      <tr><td class="mono">jump_height</td><td class="num">210 px</td><td>Altura máxima</td></tr>
-      <tr><td class="mono">time_to_peak</td><td class="num">0,38 s</td><td>Subida</td></tr>
-      <tr><td class="mono">time_to_fall</td><td class="num">0,30 s</td><td>Caída desde el punto más alto</td></tr>
-      <tr><td class="mono">jump_cut</td><td class="num">0,45</td><td>Multiplica la velocidad al soltar subiendo</td></tr>
-      <tr><td class="mono">coyote_time</td><td class="num">0,10 s</td><td>Margen tras dejar el borde</td></tr>
+      <tr><td class="mono">jump_height</td><td class="num">210 → 300 px</td><td>Altura máxima</td></tr>
+      <tr><td class="mono">time_to_peak</td><td class="num">0,38 → 0,45 s</td><td>Subida</td></tr>
+      <tr><td class="mono">time_to_fall</td><td class="num">0,30 → 0,38 s</td><td>Caída desde el punto más alto</td></tr>
+      <tr><td class="mono">jump_cut</td><td class="num">0,45 → 0,55</td><td>Multiplica la velocidad al soltar subiendo</td></tr>
+      <tr><td class="mono">coyote_time</td><td class="num">0,10 → 0,11 s</td><td>Margen tras dejar el borde</td></tr>
       <tr><td class="mono">jump_buffer</td><td class="num">0,12 s</td><td>Margen antes de tocar el suelo</td></tr>
-      <tr><td class="mono">max_fall_speed</td><td class="num">1400 px/s</td><td>Tope de caída</td></tr>
+      <tr><td class="mono">max_fall_speed</td><td class="num">1400 → 1600 px/s</td><td>Tope de caída</td></tr>
     </tbody>
   </table></div>
 
@@ -182,9 +184,9 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Función</th><th>Fórmula</th><th>Con los valores actuales</th></tr></thead>
     <tbody>
-      <tr><td class="mono">jump_velocity()</td><td class="mono">−2·h / t_subida</td><td class="num">−1105 px/s</td></tr>
-      <tr><td class="mono">gravity_up()</td><td class="mono">2·h / t_subida²</td><td class="num">2909 px/s²</td></tr>
-      <tr><td class="mono">gravity_down()</td><td class="mono">2·h / t_caída²</td><td class="num">4667 px/s²</td></tr>
+      <tr><td class="mono">jump_velocity()</td><td class="mono">−2·h / t_subida</td><td class="num">−1333 px/s</td></tr>
+      <tr><td class="mono">gravity_up()</td><td class="mono">2·h / t_subida²</td><td class="num">2963 px/s²</td></tr>
+      <tr><td class="mono">gravity_down()</td><td class="mono">2·h / t_caída²</td><td class="num">4155 px/s²</td></tr>
     </tbody>
   </table></div>
   <p class="note">Orden en cada tick: temporizadores → nota → golpe → respuesta visual → movimiento horizontal → salto → gravedad → <code>move_and_slide()</code>.</p>
@@ -291,7 +293,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
     <tbody>
-      <tr><td class="mono">note_perfect_ticks</td><td class="num">6 (100 ms)</td><td>Ventana de desvío perfecto desde la pulsación, en ticks de física</td></tr>
+      <tr><td class="mono">note_perfect_ticks</td><td class="num">6 → 9 (150 ms)</td><td>Ventana de desvío perfecto desde la pulsación, en ticks de física</td></tr>
       <tr><td class="mono">guard_move_factor</td><td class="num">0,35</td><td>Velocidad que conserva con la nota mantenida (147 px/s)</td></tr>
       <tr><td class="mono">block_push_speed</td><td class="num">480 px/s</td><td>Empujón al bloquear (era 240; se notaba poco jugando)</td></tr>
     </tbody>
@@ -338,9 +340,9 @@
     <thead><tr><th>Propiedad</th><th>Iris</th><th>Metrónomo</th><th>Para qué</th></tr></thead>
     <tbody>
       <tr><td class="mono">Resonance.max_value</td><td class="num">100</td><td class="num">100</td><td>Lo que cabe antes de quedar Desvelado</td></tr>
-      <tr><td class="mono">Resonance.drain_delay</td><td class="num">1,0 s</td><td class="num">1,5 s</td><td>Pausa sin recibir antes de vaciarse</td></tr>
-      <tr><td class="mono">Resonance.drain_rate</td><td class="num">40 /s</td><td class="num">25 /s</td><td>Velocidad de vaciado</td></tr>
-      <tr><td class="mono">Resonance.unsettled_time</td><td class="num">1,0 s</td><td class="num">2,0 s</td><td>Cuánto dura Desvelado</td></tr>
+      <tr><td class="mono">Resonance.drain_delay</td><td class="num">1,0 → 2,0 s</td><td class="num">1,5 s</td><td>Pausa sin recibir antes de vaciarse</td></tr>
+      <tr><td class="mono">Resonance.drain_rate</td><td class="num">40 → 15 /s</td><td class="num">25 /s</td><td>Velocidad de vaciado</td></tr>
+      <tr><td class="mono">Resonance.unsettled_time</td><td class="num">1,0 s</td><td class="num">2,0 → 3,0 s</td><td>Cuánto dura Desvelado</td></tr>
       <tr><td class="mono">block_resonance</td><td class="num">25</td><td>—</td><td>Lo que llena a Iris cada bloqueo (4 = Desvelada)</td></tr>
       <tr><td class="mono">deflect_resonance</td><td>—</td><td class="num">34</td><td>Lo que le llena cada desvío (3 = Desvelado)</td></tr>
       <tr><td class="mono">hit_resonance</td><td>—</td><td class="num">8 · 8 · 16</td><td>Lo que le llena cada golpe del combo</td></tr>
@@ -447,12 +449,13 @@
       <tr><td class="mono">peck_distance</td><td class="num">130 px</td><td>Para picar se acerca hasta aquí antes del aviso (arreglo de la 07)</td></tr>
       <tr><td class="mono">rest_time</td><td class="num">0,8 s</td><td>Descanso entre ataques, sin girarse</td></tr>
       <tr><td class="mono">claw_windup · claw_active</td><td class="num">0,6 s · 0,1 s</td><td>Zarpazo</td></tr>
-      <tr><td class="mono">peck_windup · peck_active</td><td class="num">0,25 s · 0,08 s</td><td>Picotazo</td></tr>
+      <tr><td class="mono">peck_windup · peck_active</td><td class="num">0,25 → 0,38 s · 0,08 s</td><td>Picotazo</td></tr>
+      <tr><td class="mono">cue_time</td><td class="num">0,3 s (nuevo)</td><td>Destello verde al final de cada aviso; no lo alarga</td></tr>
       <tr><td class="mono">claw_weight</td><td class="num">0,6</td><td>Probabilidad de zarpazo</td></tr>
-      <tr><td class="mono">claw_deflect_resonance · peck_deflect_resonance</td><td class="num">25 · 40</td><td>Lo que le llena cada desvío</td></tr>
+      <tr><td class="mono">claw_deflect_resonance · peck_deflect_resonance</td><td class="num">25 → 20 · 40 → 25</td><td>Lo que le llena cada desvío</td></tr>
       <tr><td class="mono">hit_resonance</td><td class="num">8 · 8 · 16</td><td>Lo que le llena cada golpe del combo</td></tr>
       <tr><td class="mono">sleep_time</td><td class="num">3,0 s</td><td>Cuánto duerme tras el remate</td></tr>
-      <tr><td class="mono">Resonance</td><td class="num">1,5 s · 25 /s · 2,0 s</td><td>Pausa, vaciado y Desvelada</td></tr>
+      <tr><td class="mono">Resonance</td><td class="num">1,5 s · 25 /s · 2,0 → 3,0 s</td><td>Pausa, vaciado y Desvelada</td></tr>
     </tbody>
   </table></div>
 
@@ -560,12 +563,50 @@
   <p class="note">Jugado por Pedro: correcto.</p>
 </section>
 
+<section id="ajuste" class="piece" data-view>
+  <span class="eyebrow">Pieza 09 · <a href="propuestas/09_ajuste.html">propuesta</a></span>
+  <h2>Sesión de ajuste</h2>
+  <span class="status done">Hecha</span>
+
+  <h3>Cómo se siente</h3>
+  <p>Iris corre más rápido y arranca con más peso; el salto es más alto, amplio y tranquilo. El picotazo da tiempo a reaccionar y cada aviso termina con un destello verde fijo de 0,3 s que marca cuándo desviar, con una ventana de 150 ms. Desvelar a la pesadilla pide 4-5 desvíos y queda 3 s Desvelada, para llegar desde lejos. Bloquear pesa: la Resonancia de Iris tarda 2 s en vaciarse y lo hace despacio, así que 4 bloqueos seguidos la aturden. Golpe, vida y arroparse, sin cambios.</p>
+
+  <h3>Valores cambiados</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Bloque</th><th>Propiedad</th><th>Antes → ahora</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Correr y saltar</td><td class="mono">run_speed · acceleration · deceleration</td><td class="num">420 → 480 · 3200 → 2400 · 3600 → 3000</td></tr>
+      <tr><td>1 · Correr y saltar</td><td class="mono">jump_height · time_to_peak · time_to_fall</td><td class="num">210 → 300 · 0,38 → 0,45 · 0,30 → 0,38</td></tr>
+      <tr><td>1 · Correr y saltar</td><td class="mono">jump_cut · coyote_time · max_fall_speed</td><td class="num">0,45 → 0,55 · 0,10 → 0,11 · 1400 → 1600</td></tr>
+      <tr><td>3 · Nota y pesadilla</td><td class="mono">peck_windup · cue_time · note_perfect_ticks</td><td class="num">0,25 → 0,38 · nuevo 0,3 · 6 → 9</td></tr>
+      <tr><td>4 · Resonancia</td><td class="mono">peck_deflect_resonance · claw_deflect_resonance</td><td class="num">40 → 25 · 25 → 20</td></tr>
+      <tr><td>4 · Resonancia</td><td class="mono">Pesadilla · Resonance.unsettled_time</td><td class="num">2,0 → 3,0 s</td></tr>
+      <tr><td>4 · Resonancia</td><td class="mono">Iris · Resonance.drain_delay · drain_rate</td><td class="num">1,0 → 2,0 s · 40 → 15 /s</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Implementación</h3>
+  <ul>
+    <li>Valores por defecto en los <code>@export</code> de <code>iris.gd</code> y <code>pesadilla_prueba.gd</code>; fuera los <code>run_speed</code> y <code>cue_time</code> que <code>bosque_prueba.tscn</code> sobrescribía.</li>
+    <li>La Resonancia es un componente compartido: sus valores por personaje van en el nodo <code>Resonance</code> de <code>iris.tscn</code> y <code>pesadilla_prueba.tscn</code>.</li>
+    <li>Señal verde: el aviso se llena en <code>windup − cue_time</code> y el resto destella en <code>CUE_COLOR</code>; el ataque dura lo mismo.</li>
+  </ul>
+
+  <h3>Pruebas</h3>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>Las 8 pruebas en verde con los valores nuevos</span></li>
+    <li><span class="pass">OK</span><span><code>test_golpe</code> y <code>test_nota</code> esperan a la velocidad en vez de un número fijo de fotogramas</span></li>
+    <li><span class="pass">OK</span><span><code>test_pesadilla</code>: el aviso destella en verde <code>cue_time</code> antes de golpear</span></li>
+    <li><span class="pass">OK</span><span><code>test_resonancia</code>: los desvíos que la Desvelan se calculan de los <code>@export</code> (4 picotazos)</span></li>
+  </ul>
+  <p class="note">Jugado por Pedro: los 5 bloques con su OK; con la nota mantenida sigue sin poder golpearse. El ataque hacia abajo queda como pieza 10.</p>
+</section>
+
 <!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
-    <li>¿Castigo por machacar la nota (anti-spam)? Se mira en la sesión de ajuste (09).</li>
-    <li>¿Golpear con la nota mantenida debería soltar la guardia y golpear? Ahora no se puede.</li>
+    <li>Pieza 10 · ataque hacia abajo: aprobado hacerla después de la 09; falta su propuesta.</li>
     <li>HUD definitivo (fase 2): ¿barras de Resonancia debajo de cada personaje y con otro estilo? Vida e hilo seguirían en el HUD, con otro estilo; la tira de la nota es solo para depurar.</li>
     <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
   </ul>
@@ -584,6 +625,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-12-01</td><td>09 · Sesión de ajuste; fase 1 cerrada</td><td class="num">—</td></tr>
       <tr><td class="num">2026-11-24</td><td>08 · HUD de depuración; fuera las lecturas y barras provisionales</td><td class="num">88ea6d1</td></tr>
       <tr><td class="num">2026-11-22</td><td>07 · Vida y arroparse (también suspendida en el aire); el picotazo se acerca a 130 px</td><td class="num">aa465f3</td></tr>
       <tr><td class="num">2026-11-21</td><td>06 · Pesadilla de prueba; se borra el metrónomo</td><td class="num">ce2a485</td></tr>

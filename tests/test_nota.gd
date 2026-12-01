@@ -54,7 +54,7 @@ func _run() -> void:
 	iris.note_timing.connect(func(ticks: int) -> void: timings.append(ticks))
 	_check(iris.receive_attack(front) == Iris.HitResult.HIT, "con la nota suelta el ataque alcanza")
 
-	# Ventana perfecta: 6 ticks desde la pulsación, luego bloqueo.
+	# Ventana perfecta: note_perfect_ticks desde la pulsación, luego bloqueo.
 	Input.action_press("note")
 	await _until(noting)
 	_check(iris.receive_attack(front) == Iris.HitResult.DEFLECTED, "en el tick de la pulsación desvía")
@@ -77,8 +77,8 @@ func _run() -> void:
 
 	# Con la nota mantenida camina despacio y no se gira.
 	Input.action_press("move_left")
-	await _frames(20)
 	var slow := -iris.run_speed * iris.guard_move_factor
+	await _until(func() -> bool: return absf(iris.velocity.x - slow) < 1.0, 20)
 	_check(absf(iris.velocity.x - slow) < 1.0, "con la nota mantenida va a %.0f px/s (%.0f)" % [slow, iris.velocity.x])
 	_check(iris.facing == 1, "con la nota mantenida no se gira")
 	Input.action_release("move_left")

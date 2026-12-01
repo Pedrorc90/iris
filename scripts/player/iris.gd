@@ -7,29 +7,29 @@ extends CharacterBody2D
 
 @export_group("Carrera")
 ## Velocidad máxima en px/s.
-@export var run_speed := 420.0
+@export var run_speed := 480.0
 ## Cuánto tarda en arrancar (px/s²).
-@export var acceleration := 3200.0
+@export var acceleration := 2400.0
 ## Cuánto tarda en frenar al soltar (px/s²).
-@export var deceleration := 3600.0
+@export var deceleration := 3000.0
 ## Fracción del control horizontal que conserva en el aire.
 @export_range(0.0, 1.0) var air_control := 0.8
 
 @export_group("Salto")
 ## Altura máxima del salto en px.
-@export var jump_height := 210.0
+@export var jump_height := 300.0
 ## Segundos hasta el punto más alto.
-@export var time_to_peak := 0.38
+@export var time_to_peak := 0.45
 ## Segundos de caída desde el punto más alto (menos que la subida = salto con peso).
-@export var time_to_fall := 0.30
+@export var time_to_fall := 0.38
 ## Al soltar el botón subiendo, la velocidad se multiplica por esto (salto corto).
-@export_range(0.0, 1.0) var jump_cut := 0.45
+@export_range(0.0, 1.0) var jump_cut := 0.55
 ## Margen para saltar justo después de dejar el borde.
-@export var coyote_time := 0.10
+@export var coyote_time := 0.11
 ## Margen para pulsar salto justo antes de tocar el suelo.
 @export var jump_buffer := 0.12
 ## Velocidad máxima de caída en px/s.
-@export var max_fall_speed := 1400.0
+@export var max_fall_speed := 1600.0
 
 @export_group("Golpe")
 ## Fotogramas de animación por segundo; los tiempos del golpe se cuentan en estos fotogramas.
@@ -47,7 +47,7 @@ extends CharacterBody2D
 
 @export_group("Nota")
 ## Ticks de física con desvío perfecto desde que se pulsa la nota (6 = 100 ms a 60 fps).
-@export_range(1, 30) var note_perfect_ticks := 6
+@export_range(1, 30) var note_perfect_ticks := 9
 ## Fracción de la velocidad de carrera que conserva con la nota mantenida.
 @export_range(0.0, 1.0) var guard_move_factor := 0.35
 ## Velocidad del empujón hacia atrás al bloquear (px/s).
