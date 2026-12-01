@@ -13,31 +13,41 @@ Pedro dirige y decide; Claude programa, propone y prueba.
 
 Si algo de aquí contradice esos documentos, pregunta a Pedro antes de elegir.
 
-## Fase actual: 1 · Prototipo de sensaciones
+## Fase actual: 2 · Prueba de estilo
 
-Objetivo: que pelear con cajas ya divierta. **Sin arte**: formas planas, como la Iris provisional de
-`scenes/player/iris.tscn`. El arte, los shaders y la animación son la Fase 2.
+Objetivo: que el juego en movimiento se vea como el lienzo de arte, a 60 fps estables a 1080p.
+**La lógica de la Fase 1 no se toca**: solo cambia cómo se ve. Plan completo y material de partida en
+`docs/fase2.md`; referencias en `docs/referencias/`; piezas y capas en `assets/art/` (lee sus `LEEME.md`).
 
-Orden de trabajo, una pieza cada vez, jugable y probada antes de pasar a la siguiente:
+Orden de trabajo, una tarea cada vez, con un commit por tarea y sin pasar a la siguiente hasta que Pedro la pruebe:
 
-- [x] Correr y saltar (salto variable, coyote time, buffer)
-- [x] Golpe de horquilla: combo de 3, de arriba abajo, con hitbox por golpe
-- [x] La nota (desvío): ventana perfecta de 6 fotogramas; fuera de ella, bloqueo
-- [x] Resonancia (postura) de Iris y de la pesadilla; llena = Desvelada
-- [x] Remate: dormir a la pesadilla Desvelada
-- [x] Pesadilla de prueba: un ataque telegrafiado y otro rápido, para practicar el desvío
-- [x] Vida de Iris (5 golpes) y arroparse (quieta 1 s, recupera 1 golpe)
-- [x] HUD de depuración provisional: vida, Resonancias y fotogramas de la ventana de desvío
-- [x] Sesión de ajuste con Pedro
+- [x] 1. Rig de Iris: `Skeleton2D` con `Bone2D` y `Sprite2D` desde `iris_rig.json`, a escala 0,5, en lugar de la silueta de `Body`
+- [ ] 2. Animaciones: reposo, correr, subida y caída, tres golpes, nota, arroparse y recibir golpe, conectadas a los estados
+- [ ] 3. Vigilia y sueño: piezas de sueño, paleta de vidrio según la nota y vida en la manta que se deshilacha
+- [ ] 4. Shader de tinta: temblor del borde por ruido a unos 10 fps, en Iris y pesadillas
+- [ ] 5. Shader de vidrio y transición de tinta a vidrio con máscara de ruido (copa `05` → `06`, capa y camisón)
+- [ ] 6. Sala de muestra: `scenes/levels/sala_muestra.tscn` con paralaje, colisiones, luz, partículas, viñeteado y dos Zarzas
+- [ ] 7. Rendimiento: 60 fps estables a 1080p en la sala, medidos y anotados
+- [ ] 8. Revisión con Pedro frente a `docs/referencias/sala_objetivo.png`
 
-## Valores de partida (se ajustan jugando)
+Reglas de estilo: tinta con contorno constante y sombras planas; color vivo solo donde algo sueña; curvas para lo
+dormido, aristas solo para las pesadillas.
+
+## Fase 1 · Prototipo de sensaciones (cerrada)
+
+Correr y saltar, golpe de horquilla (combo de 3), nota (desvío), Resonancia, remate, pesadilla de prueba, vida y
+arroparse, HUD de depuración, sesión de ajuste y golpe hacia abajo con rebote. Detalle en `docs/referencia.html`.
+
+## Valores ajustados en la Fase 1
 
 | Mecánica | Valor |
 | --- | --- |
-| Carrera | 420 px/s |
-| Salto | 210 px de alto, 0,38 s subida, 0,30 s caída |
+| Carrera | 480 px/s (aceleración 2400, frenada 3000) |
+| Salto | 300 px de alto, 0,45 s subida, 0,38 s caída; corte 0,55; coyote 0,11 s |
 | Golpe | 1 fotograma de anticipación, 1 activo, 3 de recuperación, a 12 fps de animación (0,42 s) |
-| Desvío perfecto | 6 fotogramas a 60 fps (100 ms) |
+| Golpe hacia abajo | 1 · 2 · 3 fotogramas; rebote de 180 px |
+| Desvío perfecto | 9 fotogramas a 60 fps (150 ms); señal verde 0,3 s antes del golpe |
+| Resonancia | desvíos 25 (picotazo) y 20 (zarpazo); Desvelada 3 s; bloqueo 25 con vaciado 2 s + 15/s |
 | Vida | 5 golpes |
 
 Física a 60 ticks por segundo. Resolución base 1920 × 1080; Iris mide unos 160 px.
