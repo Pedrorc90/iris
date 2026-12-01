@@ -17,6 +17,35 @@
   <p class="lead">Iris podrá desviar un ataque pulsando la nota justo a tiempo, o bloquearlo manteniéndola si llega tarde.</p>
 </header>
 
+<!-- ===== DECIDIR — ¿qué tengo que responder? ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Cómo lo pruebas jugando?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Dummy «metrónomo» provisional que ataca a ritmo fijo; se borra en la pieza 06</div>
+    <div class="option"><b>B</b> · Solo pruebas automáticas; el desvío se siente cuando llegue la pesadilla de prueba (06)</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿La nota corta el golpe?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Corta la anticipación y la recuperación; el fotograma activo se respeta</div>
+    <div class="option"><b>B</b> · Corta el golpe en cualquier fase</div>
+    <div class="option"><b>C</b> · No corta: hay que esperar a que acabe el golpe</div>
+  </div>
+  <div class="decision">
+    <h3>3 · El diseño en una página aún dice «2 fotogramas de anticipación»</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Lo actualizo a 1, como quedó tras probarlo</div>
+    <div class="option"><b>B</b> · Lo dejo; se revisa todo junto en la sesión de ajuste</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== RESULTADO — ¿qué cambia para mí? ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
 <section>
   <h2>Qué vas a notar al jugar</h2>
   <ol>
@@ -27,6 +56,11 @@
     <li>Puedes pulsar la nota en mitad de un golpe para cortarlo y desviar (ver decisión 2).</li>
   </ol>
 </section>
+</section>
+
+<!-- ===== PLAN TÉCNICO — ¿cómo se hace? ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
 
 <section>
   <h2>Cómo lo hago</h2>
@@ -75,6 +109,11 @@
   </table></div>
   <p class="note">Con el dummy, tres más en su propio Inspector: intervalo 1,5 s, aviso 0,5 s y ataque 0,1 s.</p>
 </section>
+</section>
+
+<!-- ===== GARANTÍAS — ¿cómo sé que está bien? ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
 
 <section>
   <h2>Pruebas que añado</h2>
@@ -96,26 +135,11 @@
     <li>Sin anti-spam, machacar la nota da desvíos casi gratis. Se ve jugando en la sesión de ajuste (09).</li>
   </ul>
 </section>
-
-<section class="box">
-  <h2>Decides tú</h2>
-  <div class="decision">
-    <h3>1 · ¿Cómo lo pruebas jugando?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Dummy «metrónomo» provisional que ataca a ritmo fijo; se borra en la pieza 06</div>
-    <div class="option"><b>B</b> · Solo pruebas automáticas; el desvío se siente cuando llegue la pesadilla de prueba (06)</div>
-  </div>
-  <div class="decision">
-    <h3>2 · ¿La nota corta el golpe?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Corta la anticipación y la recuperación; el fotograma activo se respeta</div>
-    <div class="option"><b>B</b> · Corta el golpe en cualquier fase</div>
-    <div class="option"><b>C</b> · No corta: hay que esperar a que acabe el golpe</div>
-  </div>
-  <div class="decision">
-    <h3>3 · El diseño en una página aún dice «2 fotogramas de anticipación»</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Lo actualizo a 1, como quedó tras probarlo</div>
-    <div class="option"><b>B</b> · Lo dejo; se revisa todo junto en la sesión de ajuste</div>
-  </div>
 </section>
+
+<!-- ===== BITÁCORA — ¿qué pasó al ejecutar? ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
 
 <section>
   <h2>Cambios tras aprobar</h2>
@@ -126,6 +150,7 @@
     <li>El aviso del metrónomo ahora llena la caja de abajo arriba y el golpe cae al llenarse: antes el golpe llegaba en el mismo tick en que se ponía rojo y no había forma de anticiparlo.</li>
     <li>Lectura provisional encima de Iris (DESVÍO / PRONTO / TARDE con los ticks) y señal <code>note_timing</code>, que usará el HUD (08).</li>
   </ul>
+</section>
 </section>
 
 </main>

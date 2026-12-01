@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Copia como NN_pieza.html (p. ej. 03_nota.html). Rellena todo lo marcado con «…».
-     Una sección sin contenido real se borra entera; no se rellena con paja. -->
+     Una sección sin contenido real se borra entera; no se rellena con paja.
+     Cinco bloques en orden de lectura; si un bloque se queda sin secciones, se borra con su etiqueta. -->
 <title>Iris · Propuesta NN · …</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../estilo.css">
@@ -20,6 +21,24 @@
   <p class="lead">… Una frase: qué podrá hacer el jugador cuando esté hecho.</p>
 </header>
 
+<!-- ===== 1 · DECIDIR — ¿qué tengo que responder? ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <!-- Solo lo caro de deshacer. Máx. 3 opciones, una recomendada. «Decide el agente» → pasa a 🟡. -->
+  <div class="decision">
+    <h3>1 🔴 · ¿…?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · …</div>
+    <div class="option"><b>B</b> · …</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO — ¿qué cambia para mí? ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
 <section>
   <h2>Qué vas a notar al jugar</h2>
   <!-- Funcional, desde el mando. Sin nombres de nodos ni variables. -->
@@ -27,6 +46,27 @@
     <li>…</li>
   </ol>
 </section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <!-- Lo que esta pieza NO hace, para que el alcance no crezca en silencio. Una línea cada uno. -->
+  <ul>
+    <li>…</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <!-- Pasos para verlo funcionando: escena, botón, qué mirar. Numerados, una línea cada uno. -->
+  <ol>
+    <li>…</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO — ¿cómo se hace? ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
 
 <section>
   <h2>Cómo lo hago</h2>
@@ -59,6 +99,20 @@
     </tbody>
   </table></div>
 </section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS — ¿cómo sé que está bien? ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <!-- 2-4 condiciones comprobables (un número, un test en verde, un comportamiento visible).
+       En RECORD cada una pasa a OK con su valor medido en las pruebas de la pieza en la referencia. -->
+  <ul class="checks">
+    <li><span class="todo">—</span><span>…</span></li>
+  </ul>
+</section>
 
 <section>
   <h2>Pruebas que añado</h2>
@@ -74,13 +128,19 @@
     <li>…</li>
   </ul>
 </section>
+</section>
 
-<section class="box">
-  <h2>Decides tú</h2>
-  <div class="decision">
-    <div class="option rec"><b>A</b> (recomendada) · …</div>
-    <div class="option"><b>B</b> · …</div>
-  </div>
+<!-- ===== 5 · BITÁCORA — ¿qué pasó al ejecutar? ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <!-- Una línea por decisión. 🟢 sin revisión · 🟡 pendiente de veto: pendiente · visto bueno · vetada. -->
+  <ul>
+    <li>🟢 …</li>
+    <li>🟡 …</li>
+  </ul>
 </section>
 
 <!-- Se añade solo si durante la ejecución algo cambia respecto a lo aprobado.
@@ -89,6 +149,7 @@
   <ul><li>…</li></ul>
 </section>
 -->
+</section>
 
 </main>
 </body>

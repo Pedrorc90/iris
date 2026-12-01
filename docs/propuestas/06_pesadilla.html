@@ -17,6 +17,34 @@
   <p class="lead">Una pesadilla que se acerca y elige entre un ataque lento y bien avisado y otro rápido, para practicar el desvío leyendo el aviso.</p>
 </header>
 
+<!-- ===== DECIDIR — ¿qué tengo que responder? ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Cómo elige el ataque?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Al azar, 60 % zarpazo y 40 % picotazo: obliga a leer el aviso</div>
+    <div class="option"><b>B</b> · Secuencia fija (zarpazo, zarpazo, picotazo): se aprende de memoria</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿Qué hace dormida?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Duerme 3 s y despierta a 0, como el metrónomo, para practicar en bucle</div>
+    <div class="option"><b>B</b> · Se queda dormida hasta reiniciar la escena, como será en el juego</div>
+  </div>
+  <div class="decision">
+    <h3>3 · ¿Qué pasa con el metrónomo?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Se borra, como se dijo en la 03, y sus pruebas pasan a la pesadilla</div>
+    <div class="option"><b>B</b> · Se queda en otro rincón del nivel para practicar el ritmo</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== RESULTADO — ¿qué cambia para mí? ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
 <section>
   <h2>Qué vas a notar al jugar</h2>
   <ol>
@@ -29,6 +57,11 @@
     <li>El metrónomo desaparece del nivel (decisión 3).</li>
   </ol>
 </section>
+</section>
+
+<!-- ===== PLAN TÉCNICO — ¿cómo se hace? ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
 
 <section>
   <h2>Cómo lo hago</h2>
@@ -82,6 +115,11 @@
   </table></div>
   <p class="note">Las hitboxes van en la escena: zarpazo de 40 a 220 px por delante, picotazo de 40 a 150 px.</p>
 </section>
+</section>
+
+<!-- ===== GARANTÍAS — ¿cómo sé que está bien? ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
 
 <section>
   <h2>Pruebas que añado</h2>
@@ -102,25 +140,11 @@
     <li>Con el azar, el picotazo puede salir varias veces seguidas y frustrar. Se ve jugando; si pasa, limito las repeticiones.</li>
   </ul>
 </section>
-
-<section class="box">
-  <h2>Decides tú</h2>
-  <div class="decision">
-    <h3>1 · ¿Cómo elige el ataque?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Al azar, 60 % zarpazo y 40 % picotazo: obliga a leer el aviso</div>
-    <div class="option"><b>B</b> · Secuencia fija (zarpazo, zarpazo, picotazo): se aprende de memoria</div>
-  </div>
-  <div class="decision">
-    <h3>2 · ¿Qué hace dormida?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Duerme 3 s y despierta a 0, como el metrónomo, para practicar en bucle</div>
-    <div class="option"><b>B</b> · Se queda dormida hasta reiniciar la escena, como será en el juego</div>
-  </div>
-  <div class="decision">
-    <h3>3 · ¿Qué pasa con el metrónomo?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Se borra, como se dijo en la 03, y sus pruebas pasan a la pesadilla</div>
-    <div class="option"><b>B</b> · Se queda en otro rincón del nivel para practicar el ritmo</div>
-  </div>
 </section>
+
+<!-- ===== BITÁCORA — ¿qué pasó al ejecutar? ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
 
 <section>
   <h2>Cambios tras aprobar</h2>
@@ -129,6 +153,7 @@
     <li>Arreglo en la 07: para picar se acerca hasta 130 px (<code>peck_distance</code>) antes del aviso. A 200 px el picotazo (alcance 150) nunca alcanzaba a Iris quieta.</li>
     <li>Iris empieza en x 1135 (entre las repisas 1 y 2) y la pesadilla en x 2000: la pesadilla no cabía bajo la repisa 1 y se atascaba.</li>
   </ul>
+</section>
 </section>
 
 </main>

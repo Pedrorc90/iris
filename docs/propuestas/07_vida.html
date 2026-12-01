@@ -17,6 +17,34 @@
   <p class="lead">Los golpes de la pesadilla por fin cuestan: Iris aguanta 5, y puede recuperar uno quedándose quieta un segundo envuelta en la manta.</p>
 </header>
 
+<!-- ===== DECIDIR — ¿qué tengo que responder? ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 · ¿Qué gasta arroparse?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Hilo provisional: 1 por pesadilla dormida, máximo 3, empieza con 1</div>
+    <div class="option"><b>B</b> · Nada en la Fase 1: se arropa siempre que quiera; el recurso llega con el arte y el lore</div>
+  </div>
+  <div class="decision">
+    <h3>2 · ¿Qué pasa a 0 golpes?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Se desvanece y a 1 s reaparece en el inicio con la vida llena</div>
+    <div class="option"><b>B</b> · Nada: la vida se queda en 0 y sigues jugando</div>
+  </div>
+  <div class="decision">
+    <h3>3 · ¿Cómo se ve la vida hasta el HUD (08)?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · Texto provisional encima de Iris: <code>vida 4/5 · hilo 1</code></div>
+    <div class="option"><b>B</b> · La capa se acorta con cada golpe, adelantando la manta que se deshilacha</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== RESULTADO — ¿qué cambia para mí? ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
 <section>
   <h2>Qué vas a notar al jugar</h2>
   <ol>
@@ -29,6 +57,11 @@
     <li>Encima de Iris, una lectura provisional: <code>vida 4/5 · hilo 1</code> (decisión 3).</li>
   </ol>
 </section>
+</section>
+
+<!-- ===== PLAN TÉCNICO — ¿cómo se hace? ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
 
 <section>
   <h2>Cómo lo hago</h2>
@@ -73,6 +106,11 @@
     </tbody>
   </table></div>
 </section>
+</section>
+
+<!-- ===== GARANTÍAS — ¿cómo sé que está bien? ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
 
 <section>
   <h2>Pruebas que añado</h2>
@@ -94,25 +132,11 @@
     <li>«Hilo» es un nombre provisional mío; el lore no nombra lo que se recoge al dormir pesadillas.</li>
   </ul>
 </section>
-
-<section class="box">
-  <h2>Decides tú</h2>
-  <div class="decision">
-    <h3>1 · ¿Qué gasta arroparse?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Hilo provisional: 1 por pesadilla dormida, máximo 3, empieza con 1</div>
-    <div class="option"><b>B</b> · Nada en la Fase 1: se arropa siempre que quiera; el recurso llega con el arte y el lore</div>
-  </div>
-  <div class="decision">
-    <h3>2 · ¿Qué pasa a 0 golpes?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Se desvanece y a 1 s reaparece en el inicio con la vida llena</div>
-    <div class="option"><b>B</b> · Nada: la vida se queda en 0 y sigues jugando</div>
-  </div>
-  <div class="decision">
-    <h3>3 · ¿Cómo se ve la vida hasta el HUD (08)?</h3>
-    <div class="option rec"><b>A</b> (recomendada) · Texto provisional encima de Iris: <code>vida 4/5 · hilo 1</code></div>
-    <div class="option"><b>B</b> · La capa se acorta con cada golpe, adelantando la manta que se deshilacha</div>
-  </div>
 </section>
+
+<!-- ===== BITÁCORA — ¿qué pasó al ejecutar? ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
 
 <section>
   <h2>Cambios tras aprobar</h2>
@@ -120,6 +144,7 @@
     <li>Pedro: también se arropa en el aire. Mientras se arropa en el aire sigue cayendo y pierde el control horizontal; su inercia se frena como en el suelo, pero con <code>air_control</code>.</li>
     <li>Pedro, tras jugarlo: arropada en el aire se queda <b>suspendida</b>, sin gravedad y frenando como en el suelo. Al acabar el arroparse, cae.</li>
   </ul>
+</section>
 </section>
 
 </main>
