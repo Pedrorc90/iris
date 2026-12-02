@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta F2·1b · Rig de Iris (C, la soñadora)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Tarea 1 (rehecha) · Fase 2</span>
+  <h1>Rig de Iris · C, la soñadora</h1>
+  <span class="status done">Hecha</span>
+  <p class="lead">Iris vuelve a montarse desde el nuevo <code>iris_rig.json</code>: brazos, piernas y camisón doblan sin juntas, y se ve en vigilia con la capucha puesta.</p>
+</header>
+
+<!-- ===== 1 · DECIDIR ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 🔴 · ¿Qué hago con la tarea 2 a medias (sin commit) hecha sobre el rig viejo?</h3>
+    <p>Animador, <code>iris_animations.tres</code>, shader de destello, <code>test_animaciones.gd</code>, su constructor, el <code>AnimationPlayer</code> en <code>iris.tscn</code>, <code>attack_anim_fps</code> 12 → 14 y el cambio de <code>test_golpe.gd</code>. Usa huesos que ya no existen (<code>cape</code>, sin <code>head</code> ni manos).</p>
+    <div class="option rec"><b>A</b> (elegida) · Guardarla en un <code>git stash</code> con nombre y sacarla del árbol; se recupera como referencia en la tarea 2.</div>
+    <div class="option"><b>B</b> · Borrarla del todo.</div>
+    <div class="option"><b>C</b> · Dejarla en el árbol y adaptarla ahora (mezcla tareas 1 y 2 en un commit).</div>
+  </div>
+  <div class="decision">
+    <h3>2 🔴 · ¿Cómo queda el historial del rig viejo (33949de)?</h3>
+    <div class="option rec"><b>A</b> (elegida) · Commit nuevo encima que rehace el rig y sube el arte nuevo; el viejo queda en el historial.</div>
+    <div class="option"><b>B</b> · <code>git revert</code> del rig viejo y luego el commit nuevo.</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Iris es la nueva: manta-capa, capucha con broche, camisón y una pierna con calcetín, a unos 160 px.</li>
+    <li>Corre, salta y golpea igual que antes; solo cambia el dibujo (sigue quieta, sin animar).</li>
+    <li>Gira entera al mirar a la izquierda.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <ul>
+    <li>Animaciones (tarea 2).</li>
+    <li>Sueño, paletas, caída de la capucha, diapasón visible al golpear, expresiones y remiendos (tarea 3): se montan ocultas.</li>
+    <li>Shaders de tinta y vidrio (tareas 4 y 5).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <ol>
+    <li>Abre <code>scenes/player/iris_rig.tscn</code> y gira en el editor <code>ArmFrontLower</code> o <code>LegFrontShin</code>: el codo y la rodilla doblan sin junta.</li>
+    <li>F5 en <code>bosque_prueba</code>: corre a ambos lados y compárala con <code>docs/referencias/iris_piezas.png</code> (vigilia con capucha).</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">iris_rig.json</span><span class="arrow">→</span><span class="step">tools/build_iris_rig.gd</span><span class="arrow">→</span><span class="step">iris_rig.tscn</span><span class="arrow">→</span><span class="step">Body/Rig en iris.tscn</span>
+  </div>
+  <ul>
+    <li>15 <code>Bone2D</code> del JSON bajo un <code>Skeleton2D</code> a escala 0,5 (mismo constructor, reescrito para el formato nuevo: <code>pieces</code> es lista ordenada).</li>
+    <li>Piezas rígidas: <code>Sprite2D</code> hijo de su hueso, <code>centered = false</code>, <code>offset</code> del JSON.</li>
+    <li><code>arm_*</code>, <code>leg_*</code> y <code>gown_*</code>: <code>Polygon2D</code> hijo del <code>Skeleton2D</code>, malla en rejilla sobre la textura, pesos repartidos por altura entre sus dos huesos con una franja de mezcla en el codo, rodilla o cintura.</li>
+    <li>Visibles al arrancar: estado <code>capucha_vigilia</code>; todo lo demás oculto. Remiendos en 4 huecos bajo el hueso <code>cloak</code>.</li>
+    <li>Se borran del árbol los <code>.import</code> de las piezas viejas (Godot los regenera para las nuevas).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">tools/build_iris_rig.gd</td><td>Formato nuevo, Polygon2D con pesos, estados</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris_rig.tscn</td><td>Regenerada</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">tests/test_rig.gd</td><td>Huesos, estados y doblado sin juntas</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">assets/art/iris/*</td><td>Arte nuevo que ya trajiste (se commitea con la tarea)</td></tr>
+    </tbody>
+  </table></div>
+  <p><code>iris.gd</code> y la colisión no se tocan.</p>
+</section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span>15 huesos con la jerarquía del JSON y el esqueleto a 0,5.</span></li>
+    <li><span class="pass">OK</span><span>En reposo cada pieza cae en su viewBox (±0,5 px) y se ven justo las 14 piezas de <code>capucha_vigilia</code>.</span></li>
+    <li><span class="pass">OK</span><span>Al doblar 60° la punta cae a 0,00 px de lo esperado; comprobado también con captura real en GPU.</span></li>
+    <li><span class="pass">OK</span><span>10 pruebas de <code>tests/</code> en verde; Iris mide 171 px con márgenes.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Pruebas que añado</h2>
+  <ul class="checks">
+    <li><span class="pass">OK</span><span><code>test_rig.gd</code> reescrito para los criterios de arriba.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>El importador de SVG puede no respetar el recorte de los vidrios: se verá en la tarea 3, aquí están ocultos.</li>
+    <li>Mallas con pocos vértices pueden pellizcar en ángulos fuertes; la densidad queda como constante del constructor.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ===== 5 · BITÁCORA ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <ul>
+    <li>🟢 Tarea 2 a medias en <code>stash@{0}</code> («f2-02 wip on old rig»): destello y sus pruebas casi tal cual; animador y animaciones a rehacer con los huesos nuevos; <code>attack_anim_fps</code> 12 → 14 no se recupera sin preguntar a Pedro.</li>
+    <li>🟢 Propuesta nueva <code>f2_01b</code>; la vieja <code>f2_01</code> se deja como historial.</li>
+    <li>🟡 Estado al arrancar: capucha puesta y en vigilia, sin diapasón visible hasta la tarea 3 · pendiente</li>
+    <li>🟡 Pesos por altura con franja de mezcla en vez de pintarlos a mano · pendiente</li>
+  </ul>
+</section>
+</section>
+
+</main>
+</body>
+</html>

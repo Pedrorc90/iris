@@ -1,7 +1,7 @@
-# Piezas de Iris
+# Piezas de Iris · C, la soñadora
 
-Piezas en SVG para animar a Iris por partes con `Skeleton2D` (Fase 2). Copia esta carpeta a
-`assets/art/iris/` del proyecto; Godot las importa solo.
+Piezas en SVG para animar a Iris con `Skeleton2D` (Fase 2). Sustituyen a las del diseño anterior: copia esta
+carpeta entera a `assets/art/iris/` y borra lo que hubiera antes. Godot las importa solo.
 
 ## Tamaño y origen
 
@@ -11,28 +11,40 @@ Piezas en SVG para animar a Iris por partes con `Skeleton2D` (Fase 2). Copia est
 
 ## `iris_rig.json`
 
-- `bones`: cada hueso con su posición de reposo (`rest`, en coordenadas del rig) y su padre.
-- `pieces`: cada pieza con su archivo, el hueso al que va (`parent`), su orden de dibujo (`z`, menor = más atrás)
-  y su `offset`. Para colocar una pieza: `Sprite2D` hijo del hueso, `centered = false`, `offset = offset`.
-  El `pivot` es el punto de giro de la pieza en coordenadas del rig (hombro, codo, rodilla, mano que agarra el diapasón…).
-- `patch_slots`: los cuatro huecos de la capa donde van los remiendos (`patch_*.svg`), con posición y giro.
-- `states`: qué piezas se ven en vigilia y en sueño.
+- `bones`: cada hueso con su posición de reposo (`rest`) y su padre. La cabeza gira sobre el cuello.
+- `pieces`: archivo, hueso (`parent`), orden de dibujo (`z`, menor = más atrás), `offset` y `pivot`.
+  Para una pieza rígida: `Sprite2D` hijo del hueso, `centered = false`, `offset = offset`.
+- `patch_slots`: los cuatro huecos de la manta donde van los remiendos (`patch_*.svg`), con posición, giro y escala.
+- `states`: qué piezas se ven en cada estado. `rules`: lo que no se puede romper.
 
-## Variantes
+## Nada de marioneta
 
-| Parte | Vigilia | Sueño |
+Brazos (`arm_back`, `arm_front`) y piernas (`leg_back`, `leg_front`) son **una sola pieza** cada uno.
+Móntalos como `Polygon2D` con pesos a sus dos huesos (brazo y antebrazo, muslo y espinilla) para que doblen
+sin juntas. El camisón, igual, con pesos a `torso` y `hips`. Las manos son piezas sueltas para cambiar entre
+abierta y puño.
+
+## Estados
+
+| | Con capucha | Sin capucha (al sacar el arma) |
 | --- | --- | --- |
-| Capa | `cape_ink` | `cape_glass_<paleta>` |
-| Camisón | `gown_ink` | `gown_glass_<paleta>` |
-| Ojos | `eyes_closed` | `eyes_open` |
-| Boca | `mouth_sleep` | `mouth_smile` |
-| Horquilla | — | `hair_clip` |
+| Cabeza | `hood_back`, `hood_rim`, `brooch` | `hair_long`, `hood_fallen`, `ear`, `lock` |
+| Mano delante | `hand_front_open` | `hand_front_fist` + `fork` |
 
-Paletas de vidrio: `mix` (varios colores), `piedra`, `semilla`, `rocio` y `pluma`, una por nota.
-Remiendos: `patch_piedra`, `patch_semilla`, `patch_rocio`, `patch_pluma` y `patch_vacio` (gastado, solo la costura).
+Vigilia usa `cloak_ink`, `gown_ink`, `hood_back_ink`, `hood_rim_ink`, `hood_fallen_ink` y `expr_<expresión>`.
+Sueño usa las versiones `_glass_<paleta>` o `_<paleta>`, y para los ojos `expr_tierna|decidida|asombro|curiosa_<paleta>`
+(el iris toma el color de la nota). Paletas: `piedra`, `semilla`, `rocio`, `pluma` y `mix`.
+
+El broche de la capucha **es** la horquilla: al sacar el arma desaparece `brooch`, cae la capucha y aparece `fork`.
+
+## Expresiones
+
+`expr_*` lleva ojos, cejas, nariz y boca, encima de `face`: tierna (reposo), contenta, curiosa, asombro, asustada,
+decidida (combate), triste, somnolienta (con zetas) y bostezo (solo en reposo largo; si no, parece aburrida) y
+tararea (con notas).
 
 ## Lo que no está en las piezas
 
 El temblor del trazo, la textura de papel, el color que se sale del plomo y la transición de tinta a vidrio
 **no** van dibujados: las piezas son formas limpias para que los shaders de la Fase 2 los añadan encima.
-Si un vidrio se ve sin recortar en Godot, avisa: el importador de SVG podría no admitir el recorte (`clipPath`).
+El diapasón está en reposo apuntando abajo y adelante; en las animaciones gira con el hueso `fork`.

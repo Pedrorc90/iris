@@ -49,7 +49,9 @@
         <a href="propuestas/08_hud.html"><span class="nav-num">08</span>HUD de depuración · hecha</a>
         <a href="propuestas/09_ajuste.html"><span class="nav-num">09</span>Sesión de ajuste · hecha</a>
         <a href="propuestas/10_golpe_abajo.html"><span class="nav-num">10</span>Golpe hacia abajo · hecha</a>
-        <a href="propuestas/f2_01_rig_iris.html"><span class="nav-num">F2·1</span>Rig de Iris · hecha</a>
+        <a href="propuestas/f2_01_rig_iris.html"><span class="nav-num">F2·1</span>Rig de Iris (diseño anterior) · sustituida</a>
+        <a href="propuestas/f2_01b_rig_iris_c.html"><span class="nav-num">F2·1b</span>Rig de Iris (C) · hecha</a>
+        <a href="propuestas/f2_02_animaciones.html"><span class="nav-num">F2·2</span>Animaciones · pendiente</a>
       </div>
     </details>
     <a href="#historial">Historial</a>
@@ -60,12 +62,12 @@
 <!-- ===================================================================== -->
 <!-- Lo reescribe /wrap al cerrar cada sesión. Es la primera vista al abrir el archivo. -->
 <section id="retomar" data-view>
-  <span class="eyebrow">Última sesión · 2026-12-01</span>
+  <span class="eyebrow">Última sesión · 2026-12-02</span>
   <h2>Retomar aquí</h2>
   <ul>
-    <li><strong>Siguiente paso:</strong> Fase 2, tarea 2 (animaciones): escribir su propuesta <code>f2_02</code>.</li>
-    <li><strong>A medias:</strong> nada; la tarea 1 está hecha y commiteada.</li>
-    <li><strong>Archivos en juego:</strong> ninguno.</li>
+    <li><strong>Siguiente paso:</strong> Pedro juega la tarea 1 rehecha (rig C); con su OK, propuesta de la tarea 2 rehecha con los huesos nuevos.</li>
+    <li><strong>A medias:</strong> tarea 2 vieja en <code>stash@{0}</code>: destello y sus pruebas casi tal cual; animador y animaciones a rehacer; <code>attack_anim_fps</code> 12 → 14 no se recupera sin preguntar.</li>
+    <li><strong>Archivos en juego:</strong> <code>tools/build_iris_rig.gd</code>, <code>scenes/player/iris_rig.tscn</code>, <code>tests/test_rig.gd</code>.</li>
   </ul>
   <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
 </section>
@@ -89,7 +91,7 @@
   </ul>
   <h3>Fase 2 · Prueba de estilo (<code>docs/fase2.md</code>)</h3>
   <ul class="checks">
-    <li><span class="pass">HECHO</span><span>1 · Rig de Iris</span></li>
+    <li><span class="pass">HECHO</span><span>1 · Rig de Iris (rehecho con el diseño C; falta jugarlo)</span></li>
     <li><span class="todo">—</span><span>2 · Animaciones</span></li>
     <li><span class="todo">—</span><span>3 · Vigilia y sueño</span></li>
     <li><span class="todo">—</span><span>4 · Shader de tinta</span></li>
@@ -655,44 +657,52 @@
 </section>
 
 <section id="f2-rig" class="piece" data-view>
-  <span class="eyebrow">Fase 2 · Tarea 1 · <a href="propuestas/f2_01_rig_iris.html">propuesta</a></span>
-  <h2>Rig de Iris</h2>
-  <span class="status done">Hecha</span>
+  <span class="eyebrow">Fase 2 · Tarea 1 · <a href="propuestas/f2_01b_rig_iris_c.html">propuesta</a> (rehecha; la primera versión, <a href="propuestas/f2_01_rig_iris.html">f2_01</a>, era del diseño anterior)</span>
+  <h2>Rig de Iris · C, la soñadora</h2>
+  <span class="status pending">Hecha, sin jugar</span>
 
   <h3>Cómo se ve</h3>
-  <p>Iris en vigilia como en <code>docs/referencias/iris_piezas.png</code>: capa y camisón de tinta, ojos cerrados, boca dormida y el diapasón en la mano; unos 165 px con los pies en el suelo. Va rígida hasta la tarea 2: corre, salta y se gira, pero no mueve brazos ni piernas, y los golpes solo se ven en el HUD.</p>
+  <p>Iris en vigilia con la capucha puesta, como en <code>docs/referencias/iris_piezas.png</code>: manta-capa, capucha con broche, camisón de tinta, cara tierna y manos abiertas; unos 165 px. Va rígida hasta la tarea 2; el diapasón está montado pero oculto hasta la tarea 3.</p>
 
   <h3>Valores</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
     <tbody>
       <tr><td class="mono">Skeleton2D.scale</td><td class="num">0,5</td><td>Piezas dibujadas al doble</td></tr>
-      <tr><td class="mono">IrisRig.texture_filter</td><td>lineal con mipmaps</td><td>Reducir los SVG sin dientes de sierra (mipmaps activados en sus <code>.import</code>)</td></tr>
+      <tr><td class="mono">MESH_CELL</td><td class="num">8 px</td><td>Lado de celda de las mallas (constante del constructor)</td></tr>
+      <tr><td class="mono">BLEND_HALF</td><td class="num">10 px</td><td>Media franja de mezcla de pesos en codo, rodilla y cintura</td></tr>
     </tbody>
   </table></div>
 
   <h3>Implementación</h3>
   <ul>
-    <li><code>tools/build_iris_rig.gd</code> genera <code>scenes/player/iris_rig.tscn</code> desde <code>assets/art/iris/iris_rig.json</code>; si cambian las piezas, se vuelve a ejecutar, no se edita a mano.</li>
-    <li>13 <code>Bone2D</code> con su <code>rest</code> relativo al padre. Cada pieza es un <code>Sprite2D</code> (<code>centered = false</code>) en el hueso de su <code>pivot</code>, colocada en el pivote y con el <code>offset</code> desde ahí; capa, vidrios de capa y nudo en el hueso <code>cape</code>.</li>
-    <li>Orden de dibujo con <code>z_index</code> relativo = <code>z</code> del JSON. Remiendos: 4 <code>PatchSlotN</code> en <code>cape</code> con las 5 variantes ocultas.</li>
-    <li>Instanciado como <code>Body/Rig</code>: hereda el giro y el parpadeo. <code>Body/Cape</code> y <code>Body/ForkPivot</code> siguen, ocultas, porque las usa <code>iris.gd</code>.</li>
+    <li><code>tools/build_iris_rig.gd</code> genera <code>scenes/player/iris_rig.tscn</code> desde <code>iris_rig.json</code>; si cambia el arte se vuelve a ejecutar, no se edita a mano.</li>
+    <li>15 <code>Bone2D</code> con <code>rest</code> relativo al padre. Piezas rígidas: <code>Sprite2D</code> en su hueso con <code>offset</code> = origen del viewBox.</li>
+    <li>Brazos, piernas y camisones (<code>gown_*</code>): <code>Polygon2D</code> hijos del <code>Skeleton2D</code>, malla en rejilla y pesos por distancia a la articulación a lo largo del hueso de arriba (torso/caderas: vertical en la cintura).</li>
+    <li>Visible al arrancar solo <code>states.capucha_vigilia</code>; remiendos en 4 <code>PatchSlotN</code> del hueso <code>cloak</code>, ocultos.</li>
   </ul>
 
   <h3>Pruebas · <code>tests/test_rig.gd</code></h3>
   <ul class="checks">
-    <li><span class="pass">OK</span><span>13 huesos con la jerarquía del JSON; escala 0,5</span></li>
-    <li><span class="pass">OK</span><span>Vigilia visible; sueño y remiendos ocultos; capa en <code>Cape</code>, diapasón en la mano</span></li>
-    <li><span class="pass">OK</span><span>Cada pieza cae en su <code>viewBox</code> (±0,5 px)</span></li>
-    <li><span class="pass">OK</span><span>171 px con márgenes; colisión sin cambios; se gira con <code>facing</code></span></li>
+    <li><span class="pass">OK</span><span>15 huesos con la jerarquía del JSON; escala 0,5</span></li>
+    <li><span class="pass">OK</span><span>75 piezas montadas; solo las 14 de <code>capucha_vigilia</code> visibles; 20 remiendos ocultos</span></li>
+    <li><span class="pass">OK</span><span>Cada pieza cae en su viewBox (±0,5 px)</span></li>
+    <li><span class="pass">OK</span><span>5 mallas con pesos que suman 1; al doblar 60° codo y rodilla la punta cae a 0,00 px de lo esperado (lado de celda máx. 18,8 px)</span></li>
+    <li><span class="pass">OK</span><span>171 px con márgenes; colisión sin cambios; se gira con <code>facing</code>; las otras 9 pruebas en verde</span></li>
   </ul>
-  <p class="note">Jugado por Pedro: correcto.</p>
+
+  <h3>Trampas</h3>
+  <ul>
+    <li>El hueso <code>fork</code> y su pieza se llaman los dos <code>Fork</code>: <code>find_child("Fork")</code> devuelve el hueso; filtra por <code>Sprite2D</code>.</li>
+  </ul>
 </section>
 
 <!-- ===================================================================== -->
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
+    <li>🔴 Ojos de Iris: cerrados siempre como en el lienzo y la intención por la postura (recomendada), o abiertos al correr y pelear.</li>
+    <li>🟡 Por vetar · F2·1b: arranque con capucha y sin diapasón visible hasta la tarea 3; pesos por altura con franja de mezcla.</li>
     <li>HUD definitivo (fase 2): ¿barras de Resonancia debajo de cada personaje y con otro estilo? Vida e hilo seguirían en el HUD, con otro estilo; la tira de la nota es solo para depurar.</li>
     <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
   </ul>
