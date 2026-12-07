@@ -51,7 +51,8 @@
         <a href="propuestas/10_golpe_abajo.html"><span class="nav-num">10</span>Golpe hacia abajo · hecha</a>
         <a href="propuestas/f2_01_rig_iris.html"><span class="nav-num">F2·1</span>Rig de Iris (diseño anterior) · sustituida</a>
         <a href="propuestas/f2_01b_rig_iris_c.html"><span class="nav-num">F2·1b</span>Rig de Iris (C) · hecha</a>
-        <a href="propuestas/f2_02_animaciones.html"><span class="nav-num">F2·2</span>Animaciones · pendiente</a>
+        <a href="propuestas/f2_02_animaciones.html"><span class="nav-num">F2·2</span>Animaciones (diseño anterior) · sustituida</a>
+        <a href="propuestas/f2_02b_animaciones_c.html"><span class="nav-num">F2·2b</span>Animaciones (C) · pendiente</a>
       </div>
     </details>
     <a href="#historial">Historial</a>
@@ -62,12 +63,12 @@
 <!-- ===================================================================== -->
 <!-- Lo reescribe /wrap al cerrar cada sesión. Es la primera vista al abrir el archivo. -->
 <section id="retomar" data-view>
-  <span class="eyebrow">Última sesión · 2026-12-02</span>
+  <span class="eyebrow">Última sesión · 2026-12-07</span>
   <h2>Retomar aquí</h2>
   <ul>
-    <li><strong>Siguiente paso:</strong> Pedro juega la tarea 1 rehecha (rig C); con su OK, propuesta de la tarea 2 rehecha con los huesos nuevos.</li>
-    <li><strong>A medias:</strong> tarea 2 vieja en <code>stash@{0}</code>: destello y sus pruebas casi tal cual; animador y animaciones a rehacer; <code>attack_anim_fps</code> 12 → 14 no se recupera sin preguntar.</li>
-    <li><strong>Archivos en juego:</strong> <code>tools/build_iris_rig.gd</code>, <code>scenes/player/iris_rig.tscn</code>, <code>tests/test_rig.gd</code>.</li>
+    <li><strong>Siguiente paso:</strong> Blender, tras el Bloque 0: huesos de la cola del gorro (4–5), almohada y mano del diapasón; o antes, una pasada de forma a la cola (ver Pendiente).</li>
+    <li><strong>A medias:</strong> Bloque 0 hecho por MCP en <code>blender/iris.blend</code> (cuerpo limpio a 1,30 m, almohada y cuerdas, cola del gorro con nudo y borla, diapasón a 1,10 m), sin commit. F2·2b sigue sin commit y sin revisar.</li>
+    <li><strong>Archivos en juego:</strong> <code>blender/iris.blend</code>, <code>blender/capturas/</code>, <code>docs/art/iris/</code> (glb originales, intactos); F2·2b: <code>tools/build_iris_animations.gd</code>, <code>scripts/player/iris_animator.gd</code>, <code>scenes/player/iris.tscn</code>.</li>
   </ul>
   <p class="note">Decisiones abiertas: <a href="#pendiente">Pendiente de decidir</a>.</p>
 </section>
@@ -91,7 +92,7 @@
   </ul>
   <h3>Fase 2 · Prueba de estilo (<code>docs/fase2.md</code>)</h3>
   <ul class="checks">
-    <li><span class="pass">HECHO</span><span>1 · Rig de Iris (rehecho con el diseño C; falta jugarlo)</span></li>
+    <li><span class="pass">HECHO</span><span>1 · Rig de Iris (rehecho con el diseño C)</span></li>
     <li><span class="todo">—</span><span>2 · Animaciones</span></li>
     <li><span class="todo">—</span><span>3 · Vigilia y sueño</span></li>
     <li><span class="todo">—</span><span>4 · Shader de tinta</span></li>
@@ -659,7 +660,7 @@
 <section id="f2-rig" class="piece" data-view>
   <span class="eyebrow">Fase 2 · Tarea 1 · <a href="propuestas/f2_01b_rig_iris_c.html">propuesta</a> (rehecha; la primera versión, <a href="propuestas/f2_01_rig_iris.html">f2_01</a>, era del diseño anterior)</span>
   <h2>Rig de Iris · C, la soñadora</h2>
-  <span class="status pending">Hecha, sin jugar</span>
+  <span class="status done">Hecha</span>
 
   <h3>Cómo se ve</h3>
   <p>Iris en vigilia con la capucha puesta, como en <code>docs/referencias/iris_piezas.png</code>: manta-capa, capucha con broche, camisón de tinta, cara tierna y manos abiertas; unos 165 px. Va rígida hasta la tarea 2; el diapasón está montado pero oculto hasta la tarea 3.</p>
@@ -701,7 +702,12 @@
 <section id="pendiente" data-view>
   <h2>Pendiente de decidir</h2>
   <ul>
-    <li>🔴 Ojos de Iris: cerrados siempre como en el lienzo y la intención por la postura (recomendada), o abiertos al correr y pelear.</li>
+    <li>🔴 F2·2b «se ve horrible en movimiento»: ¿qué falla primero? Poses inventadas, saltos a 12 fps con piezas grandes, o deformación de las mallas.</li>
+    <li>🔴 <code>stash@{0}</code> (tarea 2 sobre el rig viejo): ya reaprovechado; ¿se borra?</li>
+    <li>🔴 Blender: ¿huesos ya, o antes otra pasada a la cola del gorro (tela aplastada con caída en S)?</li>
+    <li>🔴 Blender: la textura generada sale mal en los parches nuevos de la espalda; ¿se repinta o se ignora porque mandará el shader de tinta?</li>
+    <li>🟡 Por vetar · Bloque 0: por delante, las cuerdas de la almohada acaban sobre la capucha y la cintura (hombros muy estrechos); <code>.blend</code> y capturas en <code>blender/</code>.</li>
+    <li>🟡 Por vetar · F2·2b: expresiones (tierna, decidida al pelear, asustada, triste aturdida, bostezo a los 6 s y somnolienta); arma guardada tras 2 s en calma.</li>
     <li>🟡 Por vetar · F2·1b: arranque con capucha y sin diapasón visible hasta la tarea 3; pesos por altura con franja de mezcla.</li>
     <li>HUD definitivo (fase 2): ¿barras de Resonancia debajo de cada personaje y con otro estilo? Vida e hilo seguirían en el HUD, con otro estilo; la tira de la nota es solo para depurar.</li>
     <li>¿Cómo se llama lo que se recoge al dormir pesadillas? En el código y la lectura es «hilo» (<code>yarn</code>), provisional.</li>
@@ -721,6 +727,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Cambio</th><th>Commit</th></tr></thead>
     <tbody>
+      <tr><td class="num">2026-12-02</td><td>F2·1b · Rig de Iris rehecho con el diseño C; brazos, piernas y camisón con pesos</td><td class="num">f5ff164</td></tr>
       <tr><td class="num">2026-12-01</td><td>F2·1 · Rig de Iris desde <code>iris_rig.json</code>; material de la Fase 2 en <code>assets/art/</code></td><td class="num">33949de</td></tr>
       <tr><td class="num">2026-12-01</td><td>10 · Golpe hacia abajo con rebote; acción <code>move_down</code></td><td class="num">92e6754</td></tr>
       <tr><td class="num">2026-12-01</td><td>09 · Sesión de ajuste; fase 1 cerrada</td><td class="num">9c45193</td></tr>

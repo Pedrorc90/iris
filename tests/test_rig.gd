@@ -73,6 +73,12 @@ func _run() -> void:
 	await _frames(30)
 	var rig: Node2D = iris.get_node("Body/Rig")
 	var skeleton: Skeleton2D = rig.get_node("Skeleton")
+	# Las animaciones (tarea 2) mueven los huesos: se paran y se vuelve a la pose de reposo para medir el rig.
+	iris.get_node("IrisAnimator").process_mode = Node.PROCESS_MODE_DISABLED
+	iris.get_node("AnimationPlayer").stop()
+	for bone: Bone2D in skeleton.find_children("*", "Bone2D", true, false):
+		bone.transform = bone.rest
+	await _frames(1)
 
 	# Huesos y jerarquía.
 	var bones := skeleton.find_children("*", "Bone2D", true, false)

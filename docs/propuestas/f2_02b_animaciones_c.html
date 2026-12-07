@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta F2·2b · Animaciones (C, la soñadora)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Tarea 2 (rehecha) · Fase 2</span>
+  <h1>Animaciones de Iris · C, la soñadora</h1>
+  <span class="status done">Aprobada · 1A-2A</span>
+  <p class="lead">El rig nuevo se mueve: respira, bosteza si la dejas quieta, corre, salta, golpea, toca la nota, se arropa y encaja golpes, siguiendo a <code>iris.gd</code> sin tocar su lógica.</p>
+</header>
+
+<!-- ===== 1 · DECIDIR ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <p>Se mantienen tus decisiones de la <a href="f2_02_animaciones.html">propuesta anterior</a>: a saltos a 12 fps (reposo a 8), poses en una tabla dentro de un script generador, y animados también golpe hacia abajo, remate y aturdida.</p>
+  <div class="decision">
+    <h3>1 🔴 · ¿Velocidad del golpe (<code>attack_anim_fps</code>, valor de la Fase 1)?</h3>
+    <p>En la ronda anterior la subiste a 14 porque el golpe iba algo lento. Afecta también al remate y al golpe hacia abajo.</p>
+    <div class="option rec"><b>A</b> (elegida) · Dejar 12 (0,42 s) y juzgarlo con las poses nuevas; si sigue lento, se sube en la ronda de ajuste.</div>
+    <div class="option"><b>B</b> · Volver a 14 desde el principio (0,36 s).</div>
+  </div>
+  <div class="decision">
+    <h3>2 🔴 · ¿Qué se ve del arma al golpear? Con la capucha puesta el diapasón está oculto: es el broche.</h3>
+    <div class="option rec"><b>A</b> (elegida) · Adelantar de la tarea 3 solo el cambio de arma: al golpear, tocar la nota o rematar cae la capucha, sale el diapasón con el puño cerrado y cara decidida; vuelve al rato de estar en calma. Paletas de sueño, en la tarea 3.</div>
+    <div class="option"><b>B</b> · Solo diapasón y puño, con la capucha puesta (el broche se queda); la capucha, en la tarea 3.</div>
+    <div class="option"><b>C</b> · Nada: el brazo golpea sin diapasón hasta la tarea 3.</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Quieta respira (6 fotogramas a 8 fps); si se queda quieta un buen rato, bosteza con ojos pesados.</li>
+    <li>Corre inclinada, con zancada larga y la manta ondeando; en el aire, una pose al subir y otra al caer.</li>
+    <li>Los tres golpes, el golpe hacia abajo y el remate mueven el diapasón con los mismos fotogramas de juego que ya tienen.</li>
+    <li>La nota adelanta el diapasón; el desvío destella en ámbar y el bloqueo en gris.</li>
+    <li>Arroparse: se envuelve en la manta. Recibir golpe: respingo con cara asustada, además del parpadeo de siempre.</li>
+    <li>Codos, rodillas y cintura doblan sin juntas (mallas del rig nuevo).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <ul>
+    <li>Vidrio y paletas de la nota, remiendos y deshilachado de la manta (tarea 3).</li>
+    <li>Temblor del trazo (tarea 4).</li>
+    <li>Cambiar tiempos de juego: las animaciones siguen a la lógica, nunca al revés.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <ol>
+    <li>F6 en <code>bosque_prueba.tscn</code>: quieta 10 s, corre, salta, golpea (J ×3), golpe abajo en el aire, nota (K), arrópate (F) y deja que te golpee la pesadilla.</li>
+    <li>Mira que se note a saltos pero que el golpe responda al instante.</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">estado de iris.gd</span><span class="arrow">→</span><span class="step">IrisAnimator elige</span><span class="arrow">→</span><span class="step">AnimationPlayer</span><span class="arrow">→</span><span class="step">huesos y piezas del rig</span>
+  </div>
+  <ul>
+    <li>Mismo esquema que la ronda anterior, rehecho para los 15 huesos nuevos: <code>IrisAnimator</code> lee lo público de <code>iris.gd</code> (fase del golpe, nota, arroparse, remate, aturdida, velocidad, suelo) y escucha <code>attack_received</code>.</li>
+    <li>Prioridad: aturdida &gt; golpe recibido &gt; remate &gt; golpe &gt; nota &gt; arroparse &gt; aire &gt; correr &gt; reposo largo &gt; reposo.</li>
+    <li>Golpes sincronizados por fase, no por reloj: el animador salta al fotograma de la fase en curso a <code>attack_anim_fps</code>.</li>
+    <li>Expresiones y cambio de arma (si 2A) son pistas de visibilidad en las mismas animaciones; el regreso a la capucha lo lleva el animador con un temporizador.</li>
+    <li>Del stash se recuperan casi tal cual el shader de destello y sus pruebas; el animador y la tabla de poses se reescriben.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tools/build_iris_animations.gd</td><td>Tabla de poses → animaciones</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scenes/player/iris_animations.tres</td><td>AnimationLibrary generada</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scripts/player/iris_animator.gd</td><td>Elige animación, expresión y arma</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">shaders/flash.gdshader</td><td>Destello del diapasón (del stash)</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris.tscn</td><td>AnimationPlayer e IrisAnimator</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_animaciones.gd</td><td>Prueba de la tarea</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">tests/test_rig.gd</td><td>Para las animaciones antes de medir</td></tr>
+    </tbody>
+  </table></div>
+  <p><code>iris.gd</code> no cambia (salvo <code>attack_anim_fps</code> si eliges 1B).</p>
+</section>
+
+<section>
+  <h2>Valores nuevos en el Inspector</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor de partida</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">IrisAnimator.run_threshold</td><td class="num">40 px/s</td><td>Por debajo, reposo aunque se deslice</td></tr>
+      <tr><td class="mono">IrisAnimator.long_idle_time</td><td class="num">6 s</td><td>Quieta este tiempo → bostezo y ojos pesados</td></tr>
+      <tr><td class="mono">IrisAnimator.sheathe_time</td><td class="num">2 s</td><td>Sin pelear este tiempo → guarda el diapasón (si 2A o 2B)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <ul class="checks">
+    <li><span class="todo">—</span><span>Cada estado pone su animación, incluido el reposo largo.</span></li>
+    <li><span class="todo">—</span><span>En cada golpe, el fotograma activo coincide con el tick en que se enciende la hitbox.</span></li>
+    <li><span class="todo">—</span><span>Al pelear se ve el juego de arma elegido en 2 y vuelve la capucha tras <code>sheathe_time</code>.</span></li>
+    <li><span class="todo">—</span><span>Las 11 pruebas en verde y tu OK jugando.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Las poses las invento a partir del tablero (<code>iris_c_tablero.png</code>): cuenta con una o dos rondas de ajuste.</li>
+    <li>Las mallas con pesos pueden pellizcar en giros fuertes de cintura; si pasa, se limita el giro o se ajusta la franja de mezcla.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ===== 5 · BITÁCORA ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <ul>
+    <li>🟢 Solo AnimationPlayer, sin AnimationTree; la tabla da el ángulo del diapasón tal como se ve y el generador le resta el del brazo.</li>
+    <li>🟡 Poses de partida con lo que pediste en las rondas 1 y 2: correr inclinada con la cara al frente, diapasón adelantado como una lanza, zancada larga y salto encogido · pendiente</li>
+    <li>🟡 Expresiones: tierna en reposo, decidida al pelear, asustada al recibir golpe, triste aturdida; en reposo largo bostezo 1,5 s y luego somnolienta · pendiente</li>
+    <li>🟢 Arma y expresiones las cambia <code>IrisAnimator</code> por visibilidad, no pistas en las animaciones: así el temporizador de guardar el arma no choca con el reposo.</li>
+    <li>🟢 El diapasón en reposo está girado 160° en <code>fork.svg</code>: la tabla sigue en ángulo visible y el generador resta ese reposo, el brazo y la mano.</li>
+    <li>🟢 Reaprovechados del stash casi tal cual: destello, animador, generador y prueba; cambian rutas de huesos, cadera (−110,7) y <code>cape</code> → <code>cloak</code>.</li>
+  </ul>
+</section>
+</section>
+
+</main>
+</body>
+</html>

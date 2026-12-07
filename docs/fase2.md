@@ -20,7 +20,7 @@ La lógica de la Fase 1 no se toca: solo cambia cómo se ve.
 
 Una cada vez, jugable y revisada por Pedro antes de pasar a la siguiente, con un commit por tarea.
 
-- [ ] **1. Rig de Iris.** Montar un `Skeleton2D` con `Bone2D` desde `iris_rig.json`, escalado a 0,5, y sustituir la
+- [x] **1. Rig de Iris.** Montar un `Skeleton2D` con `Bone2D` desde `iris_rig.json`, escalado a 0,5, y sustituir la
       silueta provisional del nodo `Body`. Brazos, piernas y camisón como `Polygon2D` con pesos a sus dos huesos (sin
       juntas visibles); el resto, `Sprite2D`. La colisión y `iris.gd` no cambian.
 - [ ] **2. Animaciones.** Con `AnimationPlayer` (y `AnimationTree` si hace falta): reposo (respira, 6 fotogramas

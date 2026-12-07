@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Propuesta F2-02 · Animaciones</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Propuesta · Tarea 2 · Fase 2</span>
+  <h1>Animaciones de Iris</h1>
+  <span class="status done">Aprobada · A-A-A</span>
+  <p class="lead">El rig se mueve: reposo que respira, correr, subida y caída, los tres golpes, la nota, arroparse y recibir golpe, conectados a los estados que ya tiene <code>iris.gd</code>, sin tocarlo.</p>
+</header>
+
+<!-- ===== 1 · DECIDIR ===== -->
+<section class="group">
+<span class="eyebrow">1 · Decidir</span>
+<section class="box">
+  <h2>Decides tú</h2>
+  <div class="decision">
+    <h3>1 🔴 · ¿A saltos o fluidas?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · A saltos, como dibujo hecho a mano: claves sin interpolar a 12 fps (reposo a 8 fps, como pide <code>fase2.md</code>). Casa con los golpes, que ya van a 12 fps, y con el temblor de la tinta de la tarea 4</div>
+    <div class="option"><b>B</b> · Fluidas: claves interpoladas a 60 fps</div>
+  </div>
+  <div class="decision">
+    <h3>2 🔴 · ¿Dónde viven las poses?</h3>
+    <div class="option rec"><b>A</b> (recomendada) · En un script (<code>tools/build_iris_animations.gd</code>) con una tabla de giros por hueso y fotograma, que genera las animaciones. Se revisan en el diff y las ajustas pidiéndomelo («más inclinada al correr»)</div>
+    <div class="option"><b>B</b> · Las genero una vez y a partir de ahí se editan en el panel Animación del editor (tú las retocas a mano; regenerar las pisaría)</div>
+  </div>
+  <div class="decision">
+    <h3>3 🔴 · ¿Animo también lo que <code>fase2.md</code> no lista?</h3>
+    <p>Golpe hacia abajo, remate y aturdida (Desvelada) ya existen en el juego pero no están en la lista.</p>
+    <div class="option rec"><b>A</b> (recomendada) · Sí, con poses sencillas: si no, Iris se queda congelada en esos estados</div>
+    <div class="option"><b>B</b> · No: solo la lista; en esos estados se ve el reposo</div>
+  </div>
+</section>
+</section>
+
+<!-- ===== 2 · RESULTADO ===== -->
+<section class="group">
+<span class="eyebrow">2 · Resultado</span>
+
+<section>
+  <h2>Qué vas a notar al jugar</h2>
+  <ol>
+    <li>Quieta, respira: 6 fotogramas a 8 fps, el pecho y la cabeza suben y bajan un poco.</li>
+    <li>Corre con piernas y capa en ciclo; en el aire, una pose al subir y otra al caer.</li>
+    <li>Los tres golpes del combo alzan el diapasón y lo bajan con los mismos fotogramas que ya tienen (1 · 1 · 3 a 12 fps). La nota adelanta el diapasón; el desvío destella en ámbar y el bloqueo en gris, como hacía la horquilla provisional.</li>
+    <li>Arroparse: se envuelve en la capa durante el segundo de espera. Recibir golpe: un respingo corto, además del parpadeo de siempre.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Fuera de alcance</h2>
+  <ul>
+    <li>Piezas de sueño y paletas (tarea 3); temblor del trazo (tarea 4).</li>
+    <li>Cambiar tiempos de juego: las animaciones siguen a la lógica, nunca al revés.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo verlo a mano</h2>
+  <ol>
+    <li>F6 en <code>bosque_prueba.tscn</code>: quieta, corre, salta, golpea (J ×3), nota (K), arrópate (F) y deja que te golpee la pesadilla.</li>
+    <li>Con 1A, mira que el movimiento se note a saltos pero que el golpe responda al instante.</li>
+  </ol>
+</section>
+</section>
+
+<!-- ===== 3 · PLAN TÉCNICO ===== -->
+<section class="group">
+<span class="eyebrow">3 · Plan técnico</span>
+
+<section>
+  <h2>Cómo lo hago</h2>
+  <div class="flow">
+    <span class="step">estado de iris.gd</span><span class="arrow">→</span><span class="step">IrisAnimator elige</span><span class="arrow">→</span><span class="step">AnimationPlayer</span><span class="arrow">→</span><span class="step">huesos del rig</span>
+  </div>
+  <ul>
+    <li><code>iris.gd</code> no cambia: un nodo nuevo <code>IrisAnimator</code> lee cada tick lo que ya es público (<code>attack_phase</code>, <code>combo_step</code>, <code>note_phase</code>, <code>is_wrapping()</code>, <code>is_finishing()</code>, <code>is_stunned()</code>, <code>velocity</code>, <code>is_on_floor()</code>) y escucha <code>attack_received</code>.</li>
+    <li>Prioridad: aturdida &gt; recibir golpe &gt; remate &gt; golpe &gt; nota &gt; arroparse &gt; aire &gt; correr &gt; reposo.</li>
+    <li>Golpes sincronizados por fase, no por reloj: el animador salta al fotograma de la fase en curso (anticipación, activo, recuperación), así nunca se desfasan con la hitbox.</li>
+    <li>Basta un <code>AnimationPlayer</code>; sin <code>AnimationTree</code>, porque no hay mezclas entre animaciones.</li>
+    <li>Los destellos de desvío y bloqueo pasan a la pieza del diapasón con <code>modulate</code>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Archivos</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Archivo</th><th>Qué cambia</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tools/build_iris_animations.gd</td><td>Tabla de poses → animaciones (solo con 2A)</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scenes/player/iris_animations.tres</td><td><code>AnimationLibrary</code> generada</td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">scripts/player/iris_animator.gd</td><td>Elige la animación según el estado</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">scenes/player/iris.tscn</td><td><code>AnimationPlayer</code> e <code>IrisAnimator</code></td></tr>
+      <tr><td><span class="tag new">nuevo</span></td><td class="mono">tests/test_animaciones.gd</td><td>Prueba de la tarea</td></tr>
+      <tr><td><span class="tag mod">mod</span></td><td class="mono">docs/referencia.html</td><td>Sección de la tarea al cerrarla</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Valores</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Propiedad</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">idle</td><td class="num">6 fotogramas a 8 fps (0,75 s)</td><td>Respiración, en bucle</td></tr>
+      <tr><td class="mono">run</td><td class="num">8 fotogramas a 12 fps</td><td>Ciclo de carrera, en bucle</td></tr>
+      <tr><td class="mono">attack_1-3 · down_attack</td><td class="num">los fotogramas de su golpe a 12 fps</td><td>Siguen a <code>attack_phase</code></td></tr>
+      <tr><td class="mono">hurt</td><td class="num">3 fotogramas a 12 fps</td><td>Respingo al recibir golpe</td></tr>
+      <tr><td class="mono">IrisAnimator.run_threshold</td><td class="num">40 px/s</td><td>Por debajo, reposo aunque se deslice</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</section>
+
+<!-- ===== 4 · GARANTÍAS ===== -->
+<section class="group">
+<span class="eyebrow">4 · Garantías</span>
+
+<section>
+  <h2>Criterio de hecho</h2>
+  <ul class="checks">
+    <li><span class="todo">—</span><span>Cada estado pone su animación (reposo, correr, subida, caída, golpes 1-3, nota, arroparse, recibir golpe y los de 3A)</span></li>
+    <li><span class="todo">—</span><span>En cada golpe, el fotograma activo de la animación coincide con el tick en que la hitbox se activa</span></li>
+    <li><span class="todo">—</span><span><code>iris.gd</code> sin cambios; las 10 pruebas en verde</span></li>
+    <li><span class="todo">—</span><span>Tu OK jugando</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Las poses las invento yo a partir de las referencias: la primera ronda será tosca. Cuenta con una o dos vueltas de ajuste contigo.</li>
+    <li>Las piezas giran sin deformarse: en ángulos grandes puede verse la junta del codo o la rodilla. Si molesta, se limitan los giros o se piden piezas con más solape.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ===== 5 · BITÁCORA ===== -->
+<section class="group">
+<span class="eyebrow">5 · Bitácora</span>
+
+<section>
+  <h2>Decidido por el agente</h2>
+  <ul>
+    <li>🟢 Solo <code>AnimationPlayer</code>, sin <code>AnimationTree</code>.</li>
+    <li>🟢 El destello del diapasón usa un shader mínimo (<code>shaders/flash.gdshader</code>): <code>modulate</code> no puede aclarar una pieza negra.</li>
+    <li>🟢 En la tabla, <code>fork</code> es el ángulo del diapasón tal como se ve; el generador le resta el giro del brazo. Sin eso, la anticipación apuntaba las púas hacia atrás y abajo.</li>
+    <li>🟢 <code>test_rig</code> para las animaciones y vuelve los huesos al reposo antes de medir.</li>
+    <li>🟢 Aturdida y derrotada comparten la animación <code>stun</code>.</li>
+    <li>🟡 Ronda 1 de Pedro: correr más inclinada (torso 8 → 13°, cabeza −3 → −5°); salto más encogido (muslos −40/−10 → −60/−30°, espinillas 50/40 → 75/65°); capa más pegada al correr (12-20° → 4-8°) · pendiente.</li>
+    <li>🟢 <code>IrisAnimator</code> cuenta los fotogramas del golpe a <code>attack_anim_fps</code> de <code>iris.gd</code>, no a 12 fijos. <code>test_golpe</code> pulsa en la recuperación de cada golpe en vez de cada 12 ticks.</li>
+    <li>🟡 Ronda 2 (Pedro: «le falta intención al caminar»): cara nivelada mirando al frente (cabeza −5 → −11°), diapasón adelantado como una lanza (35°), zancada más larga (muslo ±35 → ±45°) y brazo de atrás empujando · pendiente.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cambios tras aprobar</h2>
+  <ul>
+    <li>🔴 Pedro: el golpe va algo lento. <code>attack_anim_fps</code> 12 → 14 en <code>iris.gd</code> (valor de la Fase 1): golpe de 0,42 → 0,36 s; también acelera el remate y el golpe hacia abajo.</li>
+  </ul>
+</section>
+</section>
+
+</main>
+</body>
+</html>

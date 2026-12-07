@@ -1,8 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/iris.gd" id="1_iris"]
 [ext_resource type="Script" path="res://scripts/combat/resonance.gd" id="2_resonance"]
 [ext_resource type="PackedScene" path="res://scenes/player/iris_rig.tscn" id="3_rig"]
+[ext_resource type="AnimationLibrary" path="res://scenes/player/iris_animations.tres" id="4_anims"]
+[ext_resource type="Script" path="res://scripts/player/iris_animator.gd" id="5_animator"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 22.0
@@ -87,6 +89,15 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Body/Hitboxes/HitDown"]
 position = Vector2(0, 35)
 shape = SubResource("RectangleShape2D_hitdown")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": ExtResource("4_anims")
+}
+callback_mode_process = 0
+
+[node name="IrisAnimator" type="Node" parent="."]
+script = ExtResource("5_animator")
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(0, -160)
