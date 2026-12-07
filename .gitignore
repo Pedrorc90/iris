@@ -6,3 +6,5 @@ export_presets.cfg
 # Sistema
 .DS_Store
 Thumbs.db
+# Blender
+*.blend1
