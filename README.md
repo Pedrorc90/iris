@@ -1,6 +1,6 @@
 # Iris
 
-Metroidvania de acción en 2D: una niña sonámbula recorre un sueño compartido con un diapasón.
+Metroidvania de acción en 2.5D (juego en 2D, Iris en 3D vista de lado): una niña sonámbula recorre un sueño compartido con un diapasón.
 
 - Motor: **Godot 4.7.1** (GDScript)
 - Estado: **Fase 0** terminada (proyecto base). Siguiente: Fase 1, prototipo de sensaciones (ver `CLAUDE.md`).

@@ -1,6 +1,7 @@
 # Iris · contexto para Claude Code
 
-Metroidvania de acción en 2D hecho en **Godot 4.7.1** con GDScript. Una niña sonámbula, Iris, recorre un
+Metroidvania de acción en 2.5D hecho en **Godot 4.7.1** con GDScript: juego y física en 2D, Iris como modelo 3D
+visto de lado (decidido el 8 de diciembre de 2026). Una niña sonámbula, Iris, recorre un
 sueño compartido con un diapasón: desvía pesadillas y recupera las notas de una canción de cuna rota.
 Pedro dirige y decide; Claude programa, propone y prueba.
 
@@ -19,16 +20,25 @@ Objetivo: que el juego en movimiento se vea como el lienzo de arte, a 60 fps est
 **La lógica de la Fase 1 no se toca**: solo cambia cómo se ve. Plan completo y material de partida en
 `docs/fase2.md`; referencias en `docs/referencias/`; piezas y capas en `assets/art/` (lee sus `LEEME.md`).
 
-Orden de trabajo, una tarea cada vez, con un commit por tarea y sin pasar a la siguiente hasta que Pedro la pruebe:
+**2.5D:** la física, las salas y la lógica siguen en 2D. Iris es un modelo de Blender (`blender/iris.blend`,
+exportado a `assets/models/iris/`) renderizado en un `SubViewport` con cámara ortográfica lateral y mostrado en el
+nodo `Body`. No pases nada a `CharacterBody3D`.
 
-- [x] 1. Rig de Iris: `Skeleton2D` con `Bone2D` y `Sprite2D` desde `iris_rig.json`, a escala 0,5, en lugar de la silueta de `Body`
-- [ ] 2. Animaciones: reposo, correr, subida y caída, tres golpes, nota, arroparse y recibir golpe, conectadas a los estados
-- [ ] 3. Vigilia y sueño: piezas de sueño, paleta de vidrio según la nota y vida en la manta que se deshilacha
-- [ ] 4. Shader de tinta: temblor del borde por ruido a unos 10 fps, en Iris y pesadillas
-- [ ] 5. Shader de vidrio y transición de tinta a vidrio con máscara de ruido (copa `05` → `06`, capa y camisón)
-- [ ] 6. Sala de muestra: `scenes/levels/sala_muestra.tscn` con paralaje, colisiones, luz, partículas, viñeteado y dos Zarzas
-- [ ] 7. Rendimiento: 60 fps estables a 1080p en la sala, medidos y anotados
-- [ ] 8. Revisión con Pedro frente a `docs/referencias/sala_objetivo.png`
+Orden de trabajo, una tarea cada vez, con un commit por tarea y sin pasar a la siguiente hasta que Pedro la pruebe
+(detalle y criterios en `docs/fase2.md`):
+
+- [x] 0. Rig 2D de Iris (`Skeleton2D` desde `iris_rig.json`): queda como respaldo si la prueba de 2.5D no pasa
+- [ ] 1. Modelo y rig de Iris en Blender, con huesos para manta, gorro y borla; exportar a glTF
+- [ ] 2. Iris 3D en el juego: `SubViewport` con cámara ortográfica lateral en `Body`, 160 px, gira con `facing`
+- [ ] 3. Shader de tinta en 3D: contorno constante, sombras planas en bandas, temblor del borde a unos 10 fps
+- [ ] 4. Primeras animaciones: reposo, correr y primer golpe, conectadas a los estados
+- [ ] 5. Puerta de la prueba 2.5D con Pedro (criterios en `docs/fase2.md`); si no pasa, se vuelve al rig 2D
+- [ ] 6. Resto de animaciones: salto, golpes 2 y 3, golpe abajo, nota, arroparse y recibir golpe
+- [ ] 7. Vigilia y sueño: materiales de sueño, paleta de la nota, capucha y vida en la manta que se deshilacha
+- [ ] 8. Shader de vidrio y transición de tinta a vidrio con máscara de ruido
+- [ ] 9. Sala de muestra: `scenes/levels/sala_muestra.tscn` con paralaje, colisiones, luz, partículas, viñeteado y dos Zarzas
+- [ ] 10. Rendimiento: 60 fps estables a 1080p en la sala, con el `SubViewport` incluido
+- [ ] 11. Revisión con Pedro frente a `docs/referencias/sala_objetivo.png`
 
 Reglas de estilo: tinta con contorno constante y sombras planas; color vivo solo donde algo sueña; curvas para lo
 dormido, aristas solo para las pesadillas.
@@ -106,3 +116,4 @@ El doc de estado es `docs/referencia.html` (no markdown). Pedro lo abre él mism
 - Si Pedro tiene una escena abierta en el editor, Godot puede sobrescribir los cambios hechos al `.tscn` desde
   fuera: avísale para que la recargue o la cierre.
 - No añadas arte, audio ni addons sin preguntar.
+- Los cambios al modelo 3D se hacen en `blender/iris.blend` y se reexportan; no edites el glTF importado a mano.
